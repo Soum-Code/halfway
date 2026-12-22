@@ -1,0 +1,107 @@
+import sqlite3
+import sys
+
+import pytest
+
+from halfway.explore import Explorer, judge, sample
+from halfway.state import clean, mask, snapshot
+from halfway.trace import parse
+from tests.planted import EXPECTED
+
+SPEC = {"name": "planted", "cmd": [sys.executable, "/app/tests/planted.py"]}
+
+
+@pytest.mark.parametrize("name", EXPECTED)
+def test_planted_verdict(name, tmp_path):
+    verdict, twice = EXPECTED[name]
+    r = Explorer(SPEC, {"tool": name, "args": {"id": "A1"}}, tmp_path).run()
+    assert r["verdict"] == verdict, r
+    if verdict != "cannot tell":
+        assert r["judged"] == r["tried"], r
+        assert r["baseline_twice"] == twice
+
+
+def test_a_missed_kill_is_not_a_pass(tmp_path):
+    r = Explorer(SPEC, {"tool": "uneven_writes", "args": {"id": "A1"}}, tmp_path).run(only=[1] * 8)
+    assert {(c["at"], c["verdict"]) for c in r["crashes"]} == {("write /work/settings.json", "stuck")}, r
+
+
+def test_parse_counts_per_thread_and_ignores_reads():
+    log = ['7 openat(AT_FDCWD</r/work>, "/etc/x", O_RDONLY) = 3',
+           '7 openat(AT_FDCWD</r/work>, "a", O_WRONLY|O_CREAT, 0666) = 4</r/work/a>',
+           '8 write(4</r/work/a>, ""..., 5 <unfinished ...>',
+           '8 <... write resumed>) = 5',
+           '7 write(2</dev/null>, ""..., 5) = 5',
+           '7 write(1<pipe:[9]>, ""..., 5) = 5']
+    assert [tuple(e) for e in parse(log, "/r", "pipe:[9]", [7])] == [
+        ("openat", 2, "a", True, 0, False), ("write", 1, "/work/a", True, None, False),
+        ("write", 2, "reply", True, 0, False)]
+
+
+def test_parse_tells_finished_calls_from_cut_ones():
+    log = ['7 unlink("a") = 0', '7 unlink("b") = ?', '8 unlink("c" <unfinished ...>',
+           '9 unlink("d" <unfinished ...>', '9 <... unlink resumed>) = 0', '8 <... unlink resumed>) = ?']
+    assert [e.cut for e in parse(log, "/r", "")] == [False, True, True, False]
+
+
+def test_a_hidden_point_needs_a_known_thread():
+    log = ['7 unlink("a") = 0', '8 unlink("b") = 0', '9 unlink("c") = 0', '8 unlink("d") = 0']
+    events = parse(log, "/r", "", [7, 8])
+    assert [e.first for e in events] == [True, False, False, True]
+    assert [e.reachable for e in events] == [True, True, False, True]
+
+
+@pytest.mark.parametrize("name", ["atomic_order", "random_temp_file"])
+def test_partial_evidence_never_passes(name, tmp_path, monkeypatch):
+    real = Explorer.crash
+
+    def crash(self, events, k, *rest):
+        return {"point": k, "verdict": "cannot tell"} if k == 0 else real(self, events, k, *rest)
+
+    monkeypatch.setattr(Explorer, "crash", crash)
+    r = Explorer(SPEC, {"tool": name, "args": {"id": "A1"}}, tmp_path).run()
+    assert r["verdict"] == "cannot tell"
+
+
+def test_judge():
+    once, twice = [("a", "1")], [("a", "11")]
+    assert judge(True, once, once, twice, True) == "safe"
+    assert judge(True, twice, once, twice, True) == "duplicated"
+    assert judge(True, once + [("t", "")], once, twice, True) == "litter"
+    assert judge(True, [("a", "")], once, twice, True) == "torn"
+    assert judge(False, [("a", "")], once, twice, True) == "stuck"
+    assert judge(False, once + [("lock", "")], once, twice, True) == "stuck"
+    assert judge(False, once + [("t", "")], once, once, False) == "litter"
+
+
+def test_noise_is_masked_but_data_is_not():
+    assert clean("id 1b4e28ba-2fa1-11d2-883f-0016d3cca427", "/r") == "id <uuid>"
+    assert clean("/r at 2026-12-22T10:00:00Z n=10", "/r") == "<root> at <time> n=10"
+
+
+def test_full_text_index_layout_is_not_data(tmp_path):
+    seen = []
+    for writes in (1, 2):
+        root = tmp_path / str(writes)
+        (root / "work").mkdir(parents=True)
+        with sqlite3.connect(root / "work/a.db") as db:
+            db.execute("create virtual table notes using fts5(body)")
+        for _ in range(writes):
+            with sqlite3.connect(root / "work/a.db") as db:
+                db.execute("insert or replace into notes(rowid, body) values(1, 'tea')")
+        seen.append(snapshot(str(root)))
+    assert seen[0] == seen[1]
+    assert "tea" in seen[0][0][1]
+
+
+def test_mask_hides_ids_but_keeps_wrong_values():
+    known = {"stock", "9", "tmp"}
+    assert mask("stock 9", known) == "stock 9"
+    assert mask("stock 8", known) == "stock <id>"
+    assert mask("a.143.tmp 12ab-34cd", known) == mask("b.7.tmp 99", known)
+
+
+def test_sample_keeps_both_ends():
+    assert sample(3, 60) == [0, 1, 2]
+    s = sample(500, 60)
+    assert s[0] == 0 and s[-1] == 499 and len(s) == 60

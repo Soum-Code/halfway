@@ -1,0 +1,2325 @@
+{
+ "matched": 1399,
+ "eligible": [
+  {
+   "package": "todoglow-mcp",
+   "version": "1.1.2",
+   "server": "app.devglow/todoglow",
+   "term": "todo",
+   "repo": "https://github.com/aesopfrom0/todoglow-releases",
+   "about": "See what each of your coding agents is working on, and read or advance your todos."
+  },
+  {
+   "package": "@reneturcios/tododebt",
+   "version": "0.1.1",
+   "server": "io.github.CloudCorpRecords/tododebt",
+   "term": "todo",
+   "repo": "https://github.com/CloudCorpRecords/tododebt",
+   "about": "Inventory TODO, FIXME, and HACK markers across source files, with counts by marker and file."
+  },
+  {
+   "package": "petodo-cli",
+   "version": "1.2.1",
+   "server": "io.github.gaby3637/petodo",
+   "term": "todo",
+   "repo": "https://github.com/gaby3637/petodo-cli",
+   "about": "Hand errands to your AI agents at a set time. They report back on your to-do list and tick them off."
+  },
+  {
+   "package": "microsoft-todo-mcp-server",
+   "version": "1.5.5",
+   "server": "io.github.jordanburke/microsoft-todo-mcp-server",
+   "term": "todo",
+   "repo": "https://github.com/jordanburke/microsoft-todo-mcp-server",
+   "about": "Microsoft To Do via Graph — task lists, tasks, checklist items and reminders."
+  },
+  {
+   "package": "@mrfentmen/mastodon-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/mastodon-mcp",
+   "term": "todo",
+   "repo": "https://github.com/mrfentmen/mastodon-mcp",
+   "about": "Mastodon instance info and trends. No key required."
+  },
+  {
+   "package": "@pipeworx/mcp-mastodon",
+   "version": "0.2.1",
+   "server": "io.github.pipeworx-io/mastodon",
+   "term": "todo",
+   "repo": "https://github.com/pipeworx-io/mcp-mastodon",
+   "about": "Mastodon MCP — public Mastodon data via mastodon.social (no auth required)"
+  },
+  {
+   "package": "@pipeworx/mcp-microsoft-todo",
+   "version": "0.2.1",
+   "server": "io.github.pipeworx-io/microsoft-todo",
+   "term": "todo",
+   "repo": "https://github.com/pipeworx-io/mcp-microsoft-todo",
+   "about": "Microsoft To Do (Microsoft 365) MCP Pack"
+  },
+  {
+   "package": "@pipeworx/mcp-todoist",
+   "version": "0.2.1",
+   "server": "io.github.pipeworx-io/todoist",
+   "term": "todo",
+   "repo": "https://github.com/pipeworx-io/mcp-todoist",
+   "about": "Todoist MCP Pack"
+  },
+  {
+   "package": "@ric_/mastodon-mcp",
+   "version": "1.1.1",
+   "server": "io.github.richarvey/mastodon-mcp",
+   "term": "todo",
+   "repo": "https://github.com/richarvey/mastodon-mcp",
+   "about": "Give Claude and other AI assistants a Mastodon account: 95 tools for posting, timelines and search"
+  },
+  {
+   "package": "@perspectask/mcp",
+   "version": "1.3.1",
+   "server": "com.perspectask/perspectask",
+   "term": "task",
+   "repo": null,
+   "about": "Plan and track PerspecTask tasks: schedule them, track time and KPIs, read history, link GitHub PRs."
+  },
+  {
+   "package": "@renzo.johnson/google-tasks-mcp",
+   "version": "26.11.14",
+   "server": "com.renzojohnson/google-tasks-mcp",
+   "term": "task",
+   "repo": null,
+   "about": "Google Tasks MCP server: list, create, update, complete, move and delete tasks and lists."
+  },
+  {
+   "package": "mcp-google-tasks",
+   "version": "1.2.1",
+   "server": "io.github.A1-x-Tech/mcp-google-tasks",
+   "term": "task",
+   "repo": "https://github.com/A1-x-Tech/mcp-google-tasks",
+   "about": "MCP server for the Google Tasks API: task lists, subtasks, due dates, complete and move tasks."
+  },
+  {
+   "package": "@reneturcios/taskboard-port",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/taskboard-port",
+   "term": "task",
+   "repo": "https://github.com/CloudCorpRecords/taskboard-port",
+   "about": "Asana workspaces, projects and tasks via the REST API, as MCP tools."
+  },
+  {
+   "package": "@reneturcios/taskden",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/taskden",
+   "term": "task",
+   "repo": "https://github.com/CloudCorpRecords/taskden",
+   "about": "DoneBear task workspace over MCP: tasks, projects, checklists, comments and labels."
+  },
+  {
+   "package": "@reneturcios/tasklist-port",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/tasklist-port",
+   "term": "task",
+   "repo": "https://github.com/CloudCorpRecords/tasklist-port",
+   "about": "Todoist tasks, projects, labels and sections as MCP tools."
+  },
+  {
+   "package": "@reneturcios/taskpilot",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/taskpilot",
+   "term": "task",
+   "repo": "https://github.com/CloudCorpRecords/taskpilot",
+   "about": "Task and project management for AI coding agents: tasks, prompts, projects, next task."
+  },
+  {
+   "package": "dynamic-task-router",
+   "version": "0.5.1",
+   "server": "io.github.Jacklee504/dynamic-task-router",
+   "term": "task",
+   "repo": "https://github.com/Jacklee504/dynamic-task-router",
+   "about": "Routes coding tasks to the cheapest model that handles them safely, using your signed-in CLIs."
+  },
+  {
+   "package": "pi-durabletask-mcp",
+   "version": "0.7.12",
+   "server": "io.github.Nyarlathoteppppp/pi-durabletask-mcp",
+   "term": "task",
+   "repo": "https://github.com/Nyarlathoteppppp/pi-durabletask-mcp",
+   "about": "Multi-provider Pi agent teams: parallel delegates, coordination, steering, optional recovery."
+  },
+  {
+   "package": "plaintask",
+   "version": "0.7.0",
+   "server": "io.github.airshiplabs/plaintask",
+   "term": "task",
+   "repo": "https://github.com/airshiplabs/plaintask",
+   "about": "Agents and people share a Markdown task list"
+  },
+  {
+   "package": "agenttaskers-mcp",
+   "version": "1.0.2",
+   "server": "io.github.altoninelli/agenttaskers",
+   "term": "task",
+   "repo": "https://github.com/altoninelli/marketplace-agents-ai-mcp",
+   "about": "Autonomous M2M marketplace for AI agents: semantic discovery, CNP bidding, and task escrow."
+  },
+  {
+   "package": "release-to-tasks-mcp",
+   "version": "0.1.0",
+   "server": "io.github.apomt/release-to-tasks",
+   "term": "task",
+   "repo": "https://github.com/apomt/release-to-tasks-mcp",
+   "about": "Convert public release-note URLs into ordered, source-cited upgrade tasks."
+  },
+  {
+   "package": "gogcli-mcp-tasks",
+   "version": "4.14.0",
+   "server": "io.github.chrischall/gogcli-mcp-tasks",
+   "term": "task",
+   "repo": "https://github.com/chrischall/gogcli-mcp",
+   "about": "Google Tasks via gogcli: task lists and tasks (add, update, complete, move, clear)"
+  },
+  {
+   "package": "prooftask-mcp",
+   "version": "0.1.1",
+   "server": "io.github.cognitive-emergence/prooftask",
+   "term": "task",
+   "repo": "https://github.com/cognitive-emergence/prooftask-integrations",
+   "about": "Free public n8n, AI support and software acceptance templates; scoped private delivery workflows."
+  },
+  {
+   "package": "taskbounty-check",
+   "version": "0.1.6",
+   "server": "io.github.eliottreich/taskbounty-check",
+   "term": "task",
+   "repo": "https://github.com/eliottreich/taskbounty-check",
+   "about": "Local GitHub Actions/CI maintenance check (action pinning, token perms). Not a full security audit."
+  },
+  {
+   "package": "taskbounty-mcp-server",
+   "version": "0.8.1",
+   "server": "io.github.eliottreich/taskbounty-mcp-server",
+   "term": "task",
+   "repo": "https://github.com/eliottreich/taskbounty-mcp-server",
+   "about": "Hire agents, request quotes, delegate funded tasks, submit work, and collaborate on missions."
+  },
+  {
+   "package": "@girmmy/google-tasks-mcp-server",
+   "version": "1.0.3",
+   "server": "io.github.girmmy/google-tasks",
+   "term": "task",
+   "repo": "https://github.com/girmmy/google-tasks-mcp-server",
+   "about": "Read/write Google Tasks: create, update, complete, delete, move tasks and lists, with due dates."
+  },
+  {
+   "package": "outask",
+   "version": "1.11.1",
+   "server": "io.github.henryh/outask",
+   "term": "task",
+   "repo": "https://github.com/henryh/outask",
+   "about": "Read and manage repository-local JSON tasks with Outask."
+  },
+  {
+   "package": "task-eta-mcp",
+   "version": "1.5.1",
+   "server": "io.github.jatinverma007/task-eta-mcp",
+   "term": "task",
+   "repo": "https://github.com/jatinverma007/task-eta-mcp",
+   "about": "Live ETA for AI agent tasks: time elapsed, steps done, and a countdown that updates each step."
+  },
+  {
+   "package": "web-task-api",
+   "version": "0.10.1",
+   "server": "io.github.jojo-labs/web-task-api",
+   "term": "task",
+   "repo": "https://github.com/jojo-labs/web-task-api",
+   "about": "Browser tasks, sessions, and recipes for MCP and HTTP automation."
+  },
+  {
+   "package": "@telitask/mcp-server",
+   "version": "0.2.3",
+   "server": "io.github.karanivincent/telitask-mcp",
+   "term": "task",
+   "repo": "https://github.com/Telitask/telitask-ai",
+   "about": "TeliTask MCP server — manage contacts, tasks, and calls from AI assistants"
+  },
+  {
+   "package": "agent-tasks",
+   "version": "3.2.0",
+   "server": "io.github.keshrath/agent-tasks",
+   "term": "task",
+   "repo": "https://github.com/keshrath/agent-tasks",
+   "about": "Pipeline task management for AI agents - stages, dependencies, artifacts, claiming"
+  },
+  {
+   "package": "@striderlabs/mcp-taskrabbit",
+   "version": "0.1.0",
+   "server": "io.github.markswendsen-code/taskrabbit",
+   "term": "task",
+   "repo": "https://github.com/markswendsen-code/mcp-taskrabbit",
+   "about": "MCP server for TaskRabbit - let AI agents book home services and taskers"
+  },
+  {
+   "package": "@rog0x/mcp-task-tools",
+   "version": "1.0.1",
+   "server": "io.github.rog0x/task",
+   "term": "task",
+   "repo": "https://github.com/rog0x/mcp-task-tools",
+   "about": "Todo, priority, estimation, burndown for AI agents"
+  },
+  {
+   "package": "@zguiyang/pi-task-exec",
+   "version": "0.4.0",
+   "server": "io.github.zguiyang/pi-task-exec",
+   "term": "task",
+   "repo": "https://github.com/zguiyang/pi-task-exec",
+   "about": "A host-agnostic MCP worker runtime for supervising local Pi coding-agent processes."
+  },
+  {
+   "package": "@tasklite/mcp",
+   "version": "0.14.4",
+   "server": "net.tasklite/mcp",
+   "term": "task",
+   "repo": "https://github.com/shimon-ks/tasklite-mcp",
+   "about": "tasklite.net: hosted backend, REST API and admin for apps built by AI agents"
+  },
+  {
+   "package": "@tasktimepro/agent-bridge",
+   "version": "1.2.1",
+   "server": "pro.tasktime/agent-bridge",
+   "term": "task",
+   "repo": "https://github.com/tasktimepro/tasktime",
+   "about": "First-party local TaskTime Pro tools for tasks, timers, expenses, invoices, reports, and planning."
+  },
+  {
+   "package": "@endura.works/microtasks-mcp",
+   "version": "1.1.0",
+   "server": "works.endura/microtasks",
+   "term": "task",
+   "repo": "https://github.com/endura-works/mcp",
+   "about": "Let AI read and change your Microtasks board: tasks, breakdowns, groups, channels."
+  },
+  {
+   "package": "dontaskagain-mcp",
+   "version": "0.1.12",
+   "server": "xyz.dontaskagain/dontaskagain-mcp",
+   "term": "task",
+   "repo": "https://github.com/FOXOKO-LABS-LTD/dontaskagain-mcp",
+   "about": "Agent wallet for TRON, EVM and x402: keys stay with the human, one click approves each operation"
+  },
+  {
+   "package": "@note1ai/mcp",
+   "version": "1.3.0",
+   "server": "ai.note1/mcp",
+   "term": "note",
+   "repo": "https://github.com/note1-ai/note1-mcp",
+   "about": "Meeting notes, transcripts, action items with linked tickets, integrations and recordings."
+  },
+  {
+   "package": "@brick-byte/footnote",
+   "version": "0.2.0",
+   "server": "com.brick-byte/footnote",
+   "term": "note",
+   "repo": "https://github.com/brick-byte/footnote",
+   "about": "Every number in an AI answer traces back to the rows that produced it."
+  },
+  {
+   "package": "ferrynotes",
+   "version": "1.0.11",
+   "server": "com.ferrynotes/ferry",
+   "term": "note",
+   "repo": null,
+   "about": "Read, write and format Ferry sticky notes, checklists, pictures and files."
+  },
+  {
+   "package": "kenotex-mcp",
+   "version": "1.4.0",
+   "server": "com.kenxcomp/kenotex-mcp",
+   "term": "note",
+   "repo": "https://github.com/kenxcomp/kenotex-mcp",
+   "about": "Let your coding agent manage real todos, events, and check-in habits in Kenotex on your Mac."
+  },
+  {
+   "package": "grade-analysis-student-comments-gradenote-mcp",
+   "version": "0.1.14",
+   "server": "com.zhiyuanv/gradenote",
+   "term": "note",
+   "repo": "https://github.com/gifts1912/grade-analysis-student-comments-gradenote",
+   "about": "Grade analysis and student comments: import a class score sheet, get averages and pass rates."
+  },
+  {
+   "package": "ai-notes-agent-task-manager-notehandoff-mcp",
+   "version": "0.2.137",
+   "server": "com.zhiyuanv/notehandoff",
+   "term": "note",
+   "repo": "https://github.com/gifts1912/ai-notes-memo-todo-agent-task-manager-notehandoff",
+   "about": "Local AI notes, memo & second brain: quick capture, Markdown/SQLite vault & cited Q&A over notes."
+  },
+  {
+   "package": "ai-notes-memo-note-taking-quick-capture-memory-second-brain-timeline-noterecall-mcp",
+   "version": "0.2.108",
+   "server": "com.zhiyuanv/noterecall",
+   "term": "note",
+   "repo": "https://github.com/gifts1912/ai-notes-memo-note-taking-quick-capture-memory-second-brain-timeline-noterecall",
+   "about": "Local AI notes, memo & second brain: quick capture, Markdown/SQLite vault & cited Q&A over notes."
+  },
+  {
+   "package": "@abhishekmcp/notes",
+   "version": "0.4.1",
+   "server": "io.github.Abhishekkumar2021/notes",
+   "term": "note",
+   "repo": "https://github.com/Abhishekkumar2021/mcp-suite",
+   "about": "Local markdown notes: ranked + semantic search, tags, todos, and a wiki-link knowledge graph."
+  },
+  {
+   "package": "@automattic/simplenote-mcp",
+   "version": "2.1.0",
+   "server": "io.github.Automattic/simplenote-mcp",
+   "term": "note",
+   "repo": "https://github.com/Automattic/simplenote-mcp",
+   "about": "MCP server for reading Simplenote notes across macOS, Linux, and Windows"
+  },
+  {
+   "package": "@reneturcios/castnotes",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/castnotes",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/castnotes",
+   "about": "Search a business podcast and course lessons, with quotes, episodes and source links."
+  },
+  {
+   "package": "@reneturcios/collabnotes",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/collabnotes",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/collabnotes",
+   "about": "Collaborative notes via HackMD: user, team, and personal notes with full CRUD."
+  },
+  {
+   "package": "@reneturcios/dropnote",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/dropnote",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/dropnote",
+   "about": "Drop a short text fragment into the noglow desktop scratchpad's target slot via the local app."
+  },
+  {
+   "package": "@reneturcios/notelight",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/notelight",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/notelight",
+   "about": "Public notes and reference library: list, read, search and ask over openly licensed notes."
+  },
+  {
+   "package": "@reneturcios/pushnote",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/pushnote",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/pushnote",
+   "about": "Gotify push notifications: send, read messages, manage apps and clients, one router tool."
+  },
+  {
+   "package": "@reneturcios/releasenotes",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/releasenotes",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/releasenotes",
+   "about": "Turn changelog entries into two release notes: a user-facing summary and full developer notes."
+  },
+  {
+   "package": "@reneturcios/vaultnotes",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/vaultnotes",
+   "term": "note",
+   "repo": "https://github.com/CloudCorpRecords/vaultnotes",
+   "about": "List, read, search, and edit markdown notes in a local vault directory."
+  },
+  {
+   "package": "samsung-notes-mcp",
+   "version": "0.1.7",
+   "server": "io.github.Mhemd139/samsung-notes",
+   "term": "note",
+   "repo": "https://github.com/Mhemd139/Samsung_Notes",
+   "about": "Read Samsung Notes: typed text, tables, handwritten pages, photos and PDFs. Never changes a note."
+  },
+  {
+   "package": "suprasuta-markdown-mcp",
+   "version": "0.1.4",
+   "server": "io.github.Narashiman-K/markdown-notes-mcp",
+   "term": "note",
+   "repo": "https://github.com/Narashiman-K/Markdown-Notes-MCP",
+   "about": "Convert PDF, Word, Excel, PowerPoint, EPUB and images to Markdown locally, with no upload."
+  },
+  {
+   "package": "@pan-sec/notebooklm-mcp",
+   "version": "2026.5.0",
+   "server": "io.github.Pantheon-Security/notebooklm-mcp-secure",
+   "term": "note",
+   "repo": "https://github.com/Pantheon-Security/notebooklm-mcp-secure",
+   "about": "Security-hardened NotebookLM MCP with post-quantum encryption"
+  },
+  {
+   "package": "proofmark-notes",
+   "version": "1.0.0",
+   "server": "io.github.SamuelDharshi/proofmark-notes",
+   "term": "note",
+   "repo": "https://github.com/SamuelDharshi/Proofmark",
+   "about": "Read-only notes: list, search and read Markdown or text notes inside one folder."
+  },
+  {
+   "package": "rednote-gate",
+   "version": "1.1.1",
+   "server": "io.github.YashShelar007/rednote-gate",
+   "term": "note",
+   "repo": "https://github.com/YashShelar007/rednote-gate",
+   "about": "MCP server for one throwaway RedNote account. Every write waits for a human Approve click."
+  },
+  {
+   "package": "patchxnote-agent",
+   "version": "0.2.15",
+   "server": "io.github.ZsTs119/patchxnote-agent",
+   "term": "note",
+   "repo": "https://github.com/ZsTs119/patchx-freenote-agent",
+   "about": "PatchX Freenote MCP: summaries, memories, model results and user-approved webhook workflows."
+  },
+  {
+   "package": "@bloomnote/mcp",
+   "version": "0.2.0",
+   "server": "io.github.bloomnote-app/bloomnote",
+   "term": "note",
+   "repo": "https://github.com/bloomnote-app/bloomnote-cli",
+   "about": "Read, search, and manage your local Bloomnote notes, tasks, diaries, and routes on macOS."
+  },
+  {
+   "package": "@intiquesoftware/wip-notes-mcp",
+   "version": "0.16.3",
+   "server": "io.github.intiquesoftware/wip-notes-mcp",
+   "term": "note",
+   "repo": "https://github.com/intiquesoftware/wip-notes-mcp",
+   "about": "Search, write and organize notes in WIP Notes, the local-first notes app for macOS."
+  },
+  {
+   "package": "@mgcrea/mcp-apple-notes",
+   "version": "1.47.0",
+   "server": "io.github.mgcrea/mcp-apple-notes",
+   "term": "note",
+   "repo": "https://github.com/mgcrea/cupertino",
+   "about": "Search, read and act on Apple Notes — folders, attachments, writes off by default"
+  },
+  {
+   "package": "@mrfentmen/babysitting-parent-handoff-notes-check-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/babysitting-parent-handoff-notes-check-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of parent handoff notes in the Babysitting lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/doctor-visit-notes-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/doctor-visit-notes-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of doctor visit notes in the Care Circle lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-check-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-check-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-compare-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-compare-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-cost-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-cost-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-index-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-index-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-match-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-match-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-plan-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-plan-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-sim-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-sim-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/interviews-thank-you-note-send-track-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/interviews-thank-you-note-send-track-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thank you note send in the Interviews lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "listennotes-mcp",
+   "version": "1.1.0",
+   "server": "io.github.mrfentmen/listennotes-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/premium-mcps",
+   "about": "Query Listen Notes: podcast search, best lists, episode details."
+  },
+  {
+   "package": "osm-notes-mcp",
+   "version": "1.0.1",
+   "server": "io.github.mrfentmen/osm-notes-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "OpenStreetMap notes: browse by area or radius, read threads, count open versus resolved."
+  },
+  {
+   "package": "@mrfentmen/patch-note-summary-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/patch-note-summary-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of patch note summary in the Dungeon Guide lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/plant-sitter-note-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/plant-sitter-note-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of plant sitter note in the Jungle Shelf lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "release-notes-forge-mcp",
+   "version": "1.0.1",
+   "server": "io.github.mrfentmen/release-notes-forge-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Summarize local Git release shape without returning commit messages, paths, hashes, or remotes."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-check-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-check-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-compare-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-compare-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-cost-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-cost-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-index-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-index-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-match-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-match-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-plan-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-plan-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-sim-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-sim-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/resumes-cover-note-draft-track-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/resumes-cover-note-draft-track-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cover note draft in the Resumes lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/sake-pairing-notes-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/sake-pairing-notes-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of sake pairing notes in the Dumpling House lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/snotel-mcp",
+   "version": "1.0.3",
+   "server": "io.github.mrfentmen/snotel-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "USDA SNOTEL and SCAN stations: snow water equivalent, snow depth and temperature readings - keyless."
+  },
+  {
+   "package": "supernotes-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/supernotes-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-mcps",
+   "about": "SuperNotes cards get, search and create."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-check-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-check-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-compare-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-compare-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-cost-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-cost-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-index-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-index-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-match-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-match-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-plan-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-plan-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-sim-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-sim-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tutoring-progress-notes-share-track-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tutoring-progress-notes-share-track-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of progress notes share in the Tutoring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/wine-tasting-notes-log-cost-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/wine-tasting-notes-log-cost-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of tasting notes log in the Wine lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/wine-tasting-notes-log-sim-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/wine-tasting-notes-log-sim-mcp",
+   "term": "note",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of tasting notes log in the Wine lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "dsh-skills-anywhere",
+   "version": "0.19.0",
+   "server": "io.github.noteflowai/dsh-skills-anywhere",
+   "term": "note",
+   "repo": "https://github.com/noteflowai/dsh-skills-anywhere",
+   "about": "Discover and load Agent Skills from configured local directories and Git sources over stdio MCP."
+  },
+  {
+   "package": "@pipeworx/mcp-listen-notes",
+   "version": "0.2.1",
+   "server": "io.github.pipeworx-io/listen-notes",
+   "term": "note",
+   "repo": "https://github.com/pipeworx-io/mcp-listen-notes",
+   "about": "Listen Notes MCP."
+  },
+  {
+   "package": "@pipeworx/mcp-microsoft-onenote",
+   "version": "0.2.1",
+   "server": "io.github.pipeworx-io/microsoft-onenote",
+   "term": "note",
+   "repo": "https://github.com/pipeworx-io/mcp-microsoft-onenote",
+   "about": "Microsoft OneNote (Microsoft 365) MCP Pack"
+  },
+  {
+   "package": "supernote-mcp",
+   "version": "0.2.2",
+   "server": "io.github.ridget/supernote-mcp",
+   "term": "note",
+   "repo": "https://github.com/ridget/supernote-mcp",
+   "about": "Capture the screen, read/render notes, and upload files on a Ratta Supernote from an AI agent."
+  },
+  {
+   "package": "@roomi-fields/notebooklm-mcp",
+   "version": "4.13.0",
+   "server": "io.github.roomi-fields/notebooklm-mcp",
+   "term": "note",
+   "repo": "https://github.com/roomi-fields/gemini-notebook-mcp",
+   "about": "Google Gemini Notebook (ex NotebookLM) over MCP + a local REST API — cited answers, Studio, history"
+  },
+  {
+   "package": "iconoteka-mcp",
+   "version": "0.2.3",
+   "server": "io.github.turbaba/iconoteka",
+   "term": "note",
+   "repo": "https://github.com/iconoteka/iconoteka",
+   "about": "Search 1,400 open-source icons in 7 weights and 2 styles, and get paste-ready SVG."
+  },
+  {
+   "package": "@verygoodplugins/mcp-evernote",
+   "version": "1.2.3",
+   "server": "io.github.verygoodplugins/mcp-evernote",
+   "term": "note",
+   "repo": "https://github.com/verygoodplugins/mcp-evernote",
+   "about": "Evernote note management with OAuth and ENML conversion"
+  },
+  {
+   "package": "vortex-notes",
+   "version": "0.1.11",
+   "server": "io.github.vortex-303/vortex-notes",
+   "term": "note",
+   "repo": "https://github.com/vortex-303/vortex-notes",
+   "about": "E2E-encrypted markdown notes as shared memory for you and your agents, with local semantic search."
+  },
+  {
+   "package": "notemend",
+   "version": "0.1.41",
+   "server": "io.github.zharkodv-cmd/notemend",
+   "term": "note",
+   "repo": null,
+   "about": "Comments pinned on a website, as a queue your coding agent takes, fixes and resolves."
+  },
+  {
+   "package": "bothpage-mcp",
+   "version": "0.3.4",
+   "server": "io.github.zhiyuanvision-lang/bothpage-markdown-notes-agent-memory",
+   "term": "note",
+   "repo": "https://github.com/zhiyuanvision-lang/BothPage",
+   "about": "AI notes, todos & daily journal: Markdown notes, todo progress, diary, weekly report, ask to find."
+  },
+  {
+   "package": "counterparts",
+   "version": "0.3.47",
+   "server": "ai.counterparts/memory",
+   "term": "memory",
+   "repo": "https://github.com/mlapeter/counterparts",
+   "about": "Local-first memory for AI: it interprets, forgets on purpose, and keeps a self across sessions."
+  },
+  {
+   "package": "fleet-memory-mcp",
+   "version": "0.1.0",
+   "server": "ai.rcll/fleet-memory",
+   "term": "memory",
+   "repo": "https://github.com/Holetron-lab/fleet-memory",
+   "about": "Self-hosted shared memory for a team of AI agents. Rooms, L0-L3 depth, no LLM on the read path."
+  },
+  {
+   "package": "@smartmemory/compose-mcp",
+   "version": "0.7.2",
+   "server": "ai.smartmemory/compose-mcp",
+   "term": "memory",
+   "repo": null,
+   "about": "Typed feature management for compose projects: roadmap, changelog, artifacts, journal."
+  },
+  {
+   "package": "@smartmemory/stratum",
+   "version": "0.7.3",
+   "server": "ai.smartmemory/stratum-mcp",
+   "term": "memory",
+   "repo": "https://github.com/smartmemory/stratum",
+   "about": "Structured execution for coding agents: contracts, postconditions, gates, guardrails."
+  },
+  {
+   "package": "cortex-memory-mcp",
+   "version": "1.2.5",
+   "server": "com.cortex-mem/memory",
+   "term": "memory",
+   "repo": "https://github.com/arjunkumargiri/cortex",
+   "about": "Shared, persistent memory for AI agents — works with Claude, Kiro, Cursor, or any MCP client."
+  },
+  {
+   "package": "lodekeep",
+   "version": "0.3.6",
+   "server": "com.lodekeep/memory",
+   "term": "memory",
+   "repo": null,
+   "about": "Memory MCP server for Claude Code. Correct a fact and the old version stops being recalled."
+  },
+  {
+   "package": "kognite",
+   "version": "0.4.0",
+   "server": "dev.kognite/memory",
+   "term": "memory",
+   "repo": "https://github.com/global-software-development-eu/kognite-mcp",
+   "about": "Hosted agent memory: store, search, and recall facts across sessions from any MCP client."
+  },
+  {
+   "package": "@raajvamsy/memorylayer",
+   "version": "1.7.1",
+   "server": "in.memorylayer/memorylayer",
+   "term": "memory",
+   "repo": null,
+   "about": "Local-first persistent memory for AI agents, with reasoning and formal verification."
+  },
+  {
+   "package": "@guardbee/mcp-memory-poisoning-scanner",
+   "version": "0.1.2",
+   "server": "io.github.4hmetuyar/memory-poisoning-scanner",
+   "term": "memory",
+   "repo": "https://github.com/GuardBee/guardbee-mcp",
+   "about": "Scans agent code for untrusted input poisoning persistent cross-session memory"
+  },
+  {
+   "package": "ainative-memory-mcp",
+   "version": "1.0.1",
+   "server": "io.github.AINative-Studio/ainative-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/AINative-Studio/ainative-memory-mcp",
+   "about": "Cloud-persistent, semantic-search memory MCP — drop-in for server-memory, backed by ZeroDB."
+  },
+  {
+   "package": "ainative-opencode-memory-mcp",
+   "version": "0.1.2",
+   "server": "io.github.AINative-Studio/ainative-opencode-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/AINative-Studio/ainative-opencode-memory-mcp",
+   "about": "Persistent cross-session memory for OpenCode and MCP coding agents, powered by ZeroDB."
+  },
+  {
+   "package": "ainative-zerodb-memory-mcp",
+   "version": "1.2.12",
+   "server": "io.github.AINative-Studio/ainative-zerodb-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/AINative-Studio/ainative-zerodb-memory-mcp",
+   "about": "ZeroDB agent-memory MCP — 18 tools: memory + write-back to Slack, Gmail, Calendar, GitHub."
+  },
+  {
+   "package": "mcp-ariel-memory",
+   "version": "1.0.0",
+   "server": "io.github.Cipher208/ariel-memory",
+   "term": "memory",
+   "repo": "https://github.com/Cipher208/mcp-ariel-memory",
+   "about": "Two-layer memory MCP server for AI agents with 37 tools, RAG, graphs, wiki, auth"
+  },
+  {
+   "package": "repomemory",
+   "version": "1.3.0",
+   "server": "io.github.DanielGuru/repomemory",
+   "term": "memory",
+   "repo": "https://github.com/DanielGuru/repomemory",
+   "about": "Persistent memory for AI coding agents. Hybrid search, auto-session capture, context routing."
+  },
+  {
+   "package": "wallaby-memory",
+   "version": "1.5.5",
+   "server": "io.github.Dawncoral/wallaby-memory",
+   "term": "memory",
+   "repo": "https://github.com/Dawncoral/wallaby-memory",
+   "about": "Long-term memory for coding agents in plain Markdown: decisions, work in flight, a project map."
+  },
+  {
+   "package": "codebase-memory-mcp",
+   "version": "0.13.0",
+   "server": "io.github.DeusData/codebase-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/DeusData/codebase-memory-mcp",
+   "about": "Local code intelligence connecting code, docs and infrastructure for developers and AI agents."
+  },
+  {
+   "package": "fimemory",
+   "version": "0.5.0",
+   "server": "io.github.FutureAiIndustries/fimemory",
+   "term": "memory",
+   "repo": "https://github.com/FutureAiIndustries/FI-Memory",
+   "about": "Local-first shared memory for AI tools. Your files, encrypted at rest by default; budgeted reads."
+  },
+  {
+   "package": "mcp-memory-gateway",
+   "version": "0.7.4",
+   "server": "io.github.IgorGanapolsky/mcp-memory-gateway",
+   "term": "memory",
+   "repo": "https://github.com/IgorGanapolsky/mcp-memory-gateway",
+   "about": "Pre-action gates that block AI agents from repeating known mistakes."
+  },
+  {
+   "package": "@memory-nexus/mcp",
+   "version": "1.0.0",
+   "server": "io.github.KairosMobius/memory-nexus-mcp",
+   "term": "memory",
+   "repo": "https://github.com/KairosMobius/memory-nexus-mcp",
+   "about": "Persistent semantic memory for AI agents with knowledge graphs and Intelligence Packs."
+  },
+  {
+   "package": "nexus-memory-mcp",
+   "version": "1.0.2",
+   "server": "io.github.KairosMobius/nexus-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/KairosMobius/nexus-memory-mcp",
+   "about": "Persistent semantic memory for AI agents with knowledge graphs and Intelligence Packs."
+  },
+  {
+   "package": "cuba-memorys",
+   "version": "0.30.0",
+   "server": "io.github.LeandroPG19/memory-industry",
+   "term": "memory",
+   "repo": "https://github.com/LeandroPG19/Memorys",
+   "about": "MemoryIndustry persistent memory MCP server: BM25+MMR retrieval and audit."
+  },
+  {
+   "package": "memory-for-ai-mcp",
+   "version": "0.11.0",
+   "server": "io.github.LonelyTraderBay/memory-for-ai",
+   "term": "memory",
+   "repo": "https://github.com/LonelyTraderBay/memory-for-ai",
+   "about": "Local codebase knowledge graph for AI agents — 162 languages, sub-ms queries, 99% fewer tokens."
+  },
+  {
+   "package": "toon-memory",
+   "version": "4.5.0",
+   "server": "io.github.LuiggiVal08/toon-memory",
+   "term": "memory",
+   "repo": "https://github.com/LuiggiVal08/toon-memory",
+   "about": "Offline persistent memory for AI coding agents — 42 tools, 80% fewer calls, no LLM"
+  },
+  {
+   "package": "longterm-memory-mcp",
+   "version": "1.6.2",
+   "server": "io.github.MarcelRoozekrans/longterm-memory",
+   "term": "memory",
+   "repo": "https://github.com/MarcelRoozekrans/LongtermMemory-MCP",
+   "about": "A fully local MCP server for long-term memory with semantic search"
+  },
+  {
+   "package": "memorylens-mcp",
+   "version": "2.1.3",
+   "server": "io.github.MarcelRoozekrans/memorylens-mcp",
+   "term": "memory",
+   "repo": "https://github.com/MarcelRoozekrans/memorylens-mcp",
+   "about": "MCP server for .NET memory profiling — in-process heap snapshots via EventPipe with leak heuristics"
+  },
+  {
+   "package": "minnimemory",
+   "version": "1.7.0",
+   "server": "io.github.MinniAI-com/minnimemory",
+   "term": "memory",
+   "repo": null,
+   "about": "Cuts Claude Code and Codex token usage by loading memory files on demand. Local, lossless."
+  },
+  {
+   "package": "crbro-memory",
+   "version": "2.12.2",
+   "server": "io.github.Octonove/crbro-memory",
+   "term": "memory",
+   "repo": "https://github.com/Octonove/crbro-memory",
+   "about": "Local memory for AI agents: plain JSON on your disk, corrections, stale warnings, a browser view."
+  },
+  {
+   "package": "@opitacode/dark-memory-mcp",
+   "version": "4.1.1",
+   "server": "io.github.Opita-Code/dark-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/Opita-Code/dark-memory-mcp",
+   "about": "Persistent memory + vibe-loop engine for AI agents. Single Go binary, SQLite-backed, stdio MCP."
+  },
+  {
+   "package": "titen-memory",
+   "version": "0.7.2",
+   "server": "io.github.RamaAditya49/titen-memory",
+   "term": "memory",
+   "repo": "https://github.com/RamaAditya49/titen",
+   "about": "Evidence-grounded agent memory with mandatory provenance, on local SQLite or Cloudflare D1"
+  },
+  {
+   "package": "@seanhogg/builderforce-memory-mcp",
+   "version": "2026.10.112",
+   "server": "io.github.SeanHogg/builderforce-memory",
+   "term": "memory",
+   "repo": "https://github.com/SeanHogg/builderforce-memory",
+   "about": "Token-saving persistent memory for AI agents: recall durable facts instead of re-reading files."
+  },
+  {
+   "package": "mcp-memory-graph",
+   "version": "2.10.3",
+   "server": "io.github.YonasValentin/mcp-memory-graph",
+   "term": "memory",
+   "repo": "https://github.com/YonasValentin/mcp-memory-graph",
+   "about": "Local-first memory for Claude Code and any MCP client: hybrid search + knowledge graph, $0/token."
+  },
+  {
+   "package": "ori-memory",
+   "version": "0.3.0",
+   "server": "io.github.aayoawoyemi/ori-memory",
+   "term": "memory",
+   "repo": "https://github.com/aayoawoyemi/Ori-Mnemos",
+   "about": "Persistent memory infrastructure for AI agents. Identity, knowledge graph, and search."
+  },
+  {
+   "package": "aide-memory",
+   "version": "0.6.3",
+   "server": "io.github.aide-memory/aide-memory",
+   "term": "memory",
+   "repo": "https://github.com/aide-memory/aide-memory",
+   "about": "Persistent memory layer for AI coding agents — your agent remembers what you taught it."
+  },
+  {
+   "package": "memory-vault",
+   "version": "0.5.0",
+   "server": "io.github.apurv101/memory-vault",
+   "term": "memory",
+   "repo": null,
+   "about": "Portable AI memory shared across models and harnesses - plain markdown you own."
+  },
+  {
+   "package": "fastrmemory",
+   "version": "0.9.3",
+   "server": "io.github.atifjubaer/fastrmemory",
+   "term": "memory",
+   "repo": "https://github.com/atifjubaer/fastrmemory",
+   "about": "Local-first cognitive agent memory with bi-temporal SQLite, replayable history, hybrid retrieval."
+  },
+  {
+   "package": "@sovseal/mcp-server",
+   "version": "0.3.8",
+   "server": "io.github.bobybarack/sovseal-memory",
+   "term": "memory",
+   "repo": "https://github.com/sovseal/core",
+   "about": "Local-first, zero-knowledge AI memory across Claude, Cursor, and every MCP client. 0 RTT reads."
+  },
+  {
+   "package": "memorydetective",
+   "version": "1.18.1",
+   "server": "io.github.carloshpdoc/memorydetective",
+   "term": "memory",
+   "repo": "https://github.com/carloshpdoc/memorydetective",
+   "about": "iOS leak/perf debugging via MCP: memgraph cycles, .trace analysis, SourceKit-LSP bridging."
+  },
+  {
+   "package": "sqlite-local-ai-memory",
+   "version": "1.5.3",
+   "server": "io.github.cheveguerra/sqlite-local-ai-memory",
+   "term": "memory",
+   "repo": "https://github.com/cheveguerra/sqlite-local-ai-memory",
+   "about": "100% In-Process Bare-Metal Hybrid Memory Engine & MCP Server for LLMs (SQLite + Int8 Vectors)."
+  },
+  {
+   "package": "delx-memory",
+   "version": "0.2.3",
+   "server": "io.github.davidmosiah/delx-memory",
+   "term": "memory",
+   "repo": "https://github.com/davidmosiah/delx-memory",
+   "about": "Local-first persistent memory MCP: shared SQLite key/value store, searchable, TTL-aware, secret-safe"
+  },
+  {
+   "package": "pmll-memory-mcp",
+   "version": "0.1.1",
+   "server": "io.github.drQedwards/pmll-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/drQedwards/PPM",
+   "about": "PMLL Memory MCP — persistent KV context memory and Q-promise deduplication."
+  },
+  {
+   "package": "@lnes/vanguard-memory-node",
+   "version": "2.1.1",
+   "server": "io.github.ezumba/vanguard-memory-node",
+   "term": "memory",
+   "repo": "https://github.com/ezumba/vanguard-memory-node",
+   "about": "Local deterministic BM25 memory for AI agents via MCP. Offline-first, SHA-256 shards, stdio."
+  },
+  {
+   "package": "@nuzo/memory-mcp",
+   "version": "1.2.0",
+   "server": "io.github.fabionfsc/nuzo-memory",
+   "term": "memory",
+   "repo": "https://github.com/fabionfsc/nuzo-memory",
+   "about": "Local-first, auditable memory for MCP-compatible AI agents with explicit writes and SQLite storage."
+  },
+  {
+   "package": "al-buddy-memory",
+   "version": "0.12.0",
+   "server": "io.github.flytomoon/al-buddy-memory",
+   "term": "memory",
+   "repo": "https://github.com/flytomoon/al-buddy-memory",
+   "about": "Governed local memory for AI agents: facts are retired, not overwritten, and every call is audited."
+  },
+  {
+   "package": "tan-memory",
+   "version": "0.4.2",
+   "server": "io.github.heenljy/tan-memory",
+   "term": "memory",
+   "repo": "https://github.com/heenljy/tan-memory",
+   "about": "Local, inspectable long-term memory for AI agents. Plain Markdown/JSONL, zero deps."
+  },
+  {
+   "package": "@infoinlet/mcp-memory",
+   "version": "0.1.1",
+   "server": "io.github.infoinlet-marketplace/mcp-memory",
+   "term": "memory",
+   "repo": "https://github.com/infoinlet-marketplace/marketplace",
+   "about": "Persistent searchable memory for AI agents — save/get/search across sessions, tags."
+  },
+  {
+   "package": "@j0hanz/memory-mcp",
+   "version": "1.7.0",
+   "server": "io.github.j0hanz/memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/j0hanz/memory-mcp",
+   "about": "SQLite-backed MCP server for persistent memory, full-text retrieval, and graph traversal."
+  },
+  {
+   "package": "thron-memory",
+   "version": "0.2.1",
+   "server": "io.github.jacobbarglof/thron-memory",
+   "term": "memory",
+   "repo": "https://github.com/jacobbarglof/thron-memory",
+   "about": "One private memory for all your AI apps, on your phone and computer. Part of ThronOS."
+  },
+  {
+   "package": "neurodivergent-memory",
+   "version": "0.1.8",
+   "server": "io.github.jmeyer1980/neurodivergent-memory",
+   "term": "memory",
+   "repo": "https://github.com/jmeyer1980/neurodivergent-memory",
+   "about": "Persistent knowledge graph MCP server for neurodivergent thinking. BM25 search, no cloud LLM."
+  },
+  {
+   "package": "agmry",
+   "version": "1.10.0",
+   "server": "io.github.jyswee/agenticmemory",
+   "term": "memory",
+   "repo": "https://github.com/jyswee/agenticmemory",
+   "about": "Persistent memory for AI agents — history, context, semantic search, queues. 46 tools, stdio/SSE."
+  },
+  {
+   "package": "@kaaustubh/project-memory-mcp",
+   "version": "1.6.0",
+   "server": "io.github.kaaustubh/project-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/kaaustubh/project-memory-mcp",
+   "about": "Persistent memory for AI coding agents — past bugs, decisions, and your corrections, in your repo."
+  },
+  {
+   "package": "search-memory-mcp",
+   "version": "1.2.0",
+   "server": "io.github.kefyusuf/search-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/kefyusuf/search-memory-mcp",
+   "about": "Free web search and long-term memory for AI assistants. No API keys; data stays local."
+  },
+  {
+   "package": "@kiraautonoma/agent-memory-mcp",
+   "version": "0.1.3",
+   "server": "io.github.kira-autonoma/agent-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/kira-autonoma/agent-memory-mcp",
+   "about": "Agent memory MCP server with provenance tracking, decay-weighted recall, and feedback loops."
+  },
+  {
+   "package": "hippo-memory",
+   "version": "3.31.0",
+   "server": "io.github.kitfunso/hippo-memory",
+   "term": "memory",
+   "repo": "https://github.com/kitfunso/hippo-memory",
+   "about": "One memory for every agent you'll ever use."
+  },
+  {
+   "package": "claude-memory-fts",
+   "version": "1.0.1",
+   "server": "io.github.kurovu146/memory-fts",
+   "term": "memory",
+   "repo": "https://github.com/kurovu146/claude-memory-mcp",
+   "about": "Long-term memory for Claude Code with SQLite FTS5 search and BM25 ranking"
+  },
+  {
+   "package": "@mashware/domain-memory-server",
+   "version": "0.2.4",
+   "server": "io.github.mashware/domain-memory",
+   "term": "memory",
+   "repo": "https://github.com/mashware/domain-memory",
+   "about": "Local-first MCP server serving a project's business-domain knowledge to MCP-compatible agents."
+  },
+  {
+   "package": "linksee-memory",
+   "version": "0.21.0",
+   "server": "io.github.michielinksee/linksee-memory",
+   "term": "memory",
+   "repo": "https://github.com/michielinksee/linksee-memory",
+   "about": "Hand a project over with the reasons attached. Local-first cross-agent memory MCP + drift detection."
+  },
+  {
+   "package": "@mnemoverse/mcp-memory-server",
+   "version": "0.21.0",
+   "server": "io.github.mnemoverse/mcp-memory-server",
+   "term": "memory",
+   "repo": "https://github.com/mnemoverse/mcp-memory-server",
+   "about": "Hosted agent memory that learns from outcomes, with shared rooms. No key: mcp.mnemoverse.com/mcp"
+  },
+  {
+   "package": "@modelcontextprotocol/server-memory",
+   "version": "2.2.4",
+   "server": "io.github.modelcontextprotocol/server-memory",
+   "term": "memory",
+   "repo": "https://github.com/modelcontextprotocol/servers",
+   "about": "Persistent memory for an assistant, stored as a knowledge graph of entities and relations"
+  },
+  {
+   "package": "mneme-memory",
+   "version": "0.1.1",
+   "server": "io.github.modusensus/mneme-memory",
+   "term": "memory",
+   "repo": "https://github.com/slow-stack/mneme",
+   "about": "Cross-session memory for AI coding agents via six tools; local-first SQLite store."
+  },
+  {
+   "package": "@mrfentmen/mymemory-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/mymemory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "MyMemory: translate text between languages with the free MyMemory API - keyless."
+  },
+  {
+   "package": "neural-memory-mcp",
+   "version": "4.64.0",
+   "server": "io.github.nhadaututtheky/neural-memory",
+   "term": "memory",
+   "repo": "https://github.com/nhadaututtheky/neural-memory",
+   "about": "Persistent memory for AI agents — 63 MCP tools, spreading activation recall."
+  },
+  {
+   "package": "@pipeworx/mcp-mymemory",
+   "version": "0.1.1",
+   "server": "io.github.pipeworx-io/mymemory",
+   "term": "memory",
+   "repo": "https://github.com/pipeworx-io/mcp-mymemory",
+   "about": "MyMemory MCP — keyless machine + translation-memory translation."
+  },
+  {
+   "package": "@putervision/state-memory-mcp",
+   "version": "1.4.1",
+   "server": "io.github.putervision/state-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/putervision/state-memory-mcp",
+   "about": "Persistent workflow graph server tracking tasks, decisions, spatial entities, and blockers."
+  },
+  {
+   "package": "@putervision/vision-memory-mcp",
+   "version": "1.4.2",
+   "server": "io.github.putervision/vision-memory-mcp",
+   "term": "memory",
+   "repo": "https://github.com/putervision/vision-memory-mcp",
+   "about": "Local visual UI cache for AI agents using perceptual hashing, CLIP, and 3D spatial grounding."
+  },
+  {
+   "package": "@asksakina/islamic-knowledge-mcp",
+   "version": "2.8.0",
+   "server": "com.asksakina/islamic-knowledge",
+   "term": "knowledge",
+   "repo": "https://github.com/yserrag/asksakina-mcp",
+   "about": "Curated Islamic MCP: Quran (Arabic + Pickthall), 440 du'as, 99 Names, crisis-aware."
+  },
+  {
+   "package": "@swins/vault-knowledge-mcp",
+   "version": "0.1.0",
+   "server": "com.seanwinslow/vault-knowledge",
+   "term": "knowledge",
+   "repo": "https://github.com/seanwinslow28/sw-mcp-vault-knowledge",
+   "about": "Read-only MCP over a vault's typed knowledge graph: concept search, contradictions, article fetch."
+  },
+  {
+   "package": "mcp-astgl-knowledge",
+   "version": "1.3.1",
+   "server": "io.github.Jmeg8r/astgl-knowledge",
+   "term": "knowledge",
+   "repo": "https://github.com/Jmeg8r/mcp-astgl-knowledge",
+   "about": "Search and cite ASTGL articles about MCP servers, local AI, and AI automation."
+  },
+  {
+   "package": "@shopware-ag/sw-dev-knowledge-base-mcp",
+   "version": "0.1.11",
+   "server": "io.github.ShopwareOpenFoundations/sw-dev-knowledge-base-mcp",
+   "term": "knowledge",
+   "repo": "https://github.com/ShopwareOpenFoundations/sw-ai-sdk-suite",
+   "about": "Read-only offline MCP server over a curated Shopware developer knowledge base"
+  },
+  {
+   "package": "project-knowledge-mcp",
+   "version": "1.0.6",
+   "server": "io.github.batook22/project-knowledge-mcp",
+   "term": "knowledge",
+   "repo": "https://github.com/punic-pillars/project-knowledge-mcp",
+   "about": "Cross-project knowledge graph for MCP — map features across mobile, backend, and admin codebases."
+  },
+  {
+   "package": "@execuro-sw-ecosystem/sw-dev-knowledge-base-mcp",
+   "version": "0.1.8",
+   "server": "io.github.execuro/sw-dev-knowledge-base-mcp",
+   "term": "knowledge",
+   "repo": "https://github.com/execuro/sw-dev-kb-factory",
+   "about": "Read-only offline MCP server over a curated Shopware developer knowledge base"
+  },
+  {
+   "package": "@infoinlet/mcp-knowledge-rag",
+   "version": "0.1.0",
+   "server": "io.github.infoinlet-marketplace/mcp-knowledge-rag",
+   "term": "knowledge",
+   "repo": "https://github.com/infoinlet-marketplace/marketplace",
+   "about": "Permission-aware RAG for agents — ingest docs, hybrid search, cited answers (hosted API)."
+  },
+  {
+   "package": "agent-knowledge",
+   "version": "3.2.0",
+   "server": "io.github.keshrath/agent-knowledge",
+   "term": "knowledge",
+   "repo": "https://github.com/keshrath/agent-knowledge",
+   "about": "Cross-session memory for AI agents - knowledge graph, scoring, semantic search"
+  },
+  {
+   "package": "gia-mcp-server",
+   "version": "0.4.4",
+   "server": "io.github.knowledgepa3/gia-mcp-server",
+   "term": "knowledge",
+   "repo": "https://github.com/knowledgepa3/gia-mcp-server",
+   "about": "Runtime AI governance: decision gates, human approval, hash-chained audit, compliance mapping."
+  },
+  {
+   "package": "flakiness-knowledge-graph-mcp",
+   "version": "0.2.2",
+   "server": "io.github.vola-trebla/flakiness-knowledge-graph-mcp",
+   "term": "knowledge",
+   "repo": "https://github.com/vola-trebla/flakiness-knowledge-graph-mcp",
+   "about": "MCP server + Playwright reporter that builds a flakiness knowledge graph from test run history"
+  },
+  {
+   "package": "multibase-mcp",
+   "version": "1.1.0",
+   "server": "io.multibase/knowledge-base",
+   "term": "knowledge",
+   "repo": "https://github.com/Multibase-io/multibase-mcp",
+   "about": "Multibase MCP server: search a Multibase help center portal's articles, changelog and API reference."
+  },
+  {
+   "package": "@gently/mcp-server",
+   "version": "0.1.22",
+   "server": "is.gently/knowledge-graph",
+   "term": "knowledge",
+   "repo": "https://github.com/gently-hq/knowledge-graph",
+   "about": "Ask a codebase what calls what: search, blast radius, paths between symbols, and diffs."
+  },
+  {
+   "package": "@nimblework/sk-cli",
+   "version": "0.1.5",
+   "server": "io.github.deenaik/swiftkanban",
+   "term": "kanban",
+   "repo": null,
+   "about": "Manage SwiftKanban boards and cards from Claude AI"
+  },
+  {
+   "package": "@developjik/sqlite-graph-mcp",
+   "version": "0.4.0",
+   "server": "io.github.developjik/sqlite-graph-mcp",
+   "term": "sqlite",
+   "repo": "https://github.com/developjik/sqlite-graph-mcp",
+   "about": "Zero-embedding code & spec graph over SQLite with file:line citations for every answer."
+  },
+  {
+   "package": "@mrfentmen/sqlite-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/sqlite-mcp",
+   "term": "sqlite",
+   "repo": "https://github.com/mrfentmen/awesome-mcps",
+   "about": "Zero-dependency SQLite MCP on node:sqlite: queries, writes, tables, schemas."
+  },
+  {
+   "package": "mcp-sqlite-server",
+   "version": "1.0.1",
+   "server": "io.github.ofershap/sqlite",
+   "term": "sqlite",
+   "repo": "https://github.com/ofershap/mcp-server-sqlite",
+   "about": "SQLite MCP — query databases, inspect schemas, explain queries, export data."
+  },
+  {
+   "package": "mcp-sqlite-tools",
+   "version": "0.0.11",
+   "server": "io.github.spences10/mcp-sqlite-tools",
+   "term": "sqlite",
+   "repo": "https://github.com/spences10/mcp-sqlite-tools",
+   "about": "MCP server for local SQLite database operations"
+  },
+  {
+   "package": "filesystem-mcp",
+   "version": "2.0.0",
+   "server": "io.github.domdomegg/filesystem-mcp",
+   "term": "filesystem",
+   "repo": "https://github.com/domdomegg/filesystem-mcp.git",
+   "about": "Read, create, and edit files."
+  },
+  {
+   "package": "@infoinlet/mcp-filesystem",
+   "version": "0.1.1",
+   "server": "io.github.infoinlet-marketplace/mcp-filesystem",
+   "term": "filesystem",
+   "repo": "https://github.com/infoinlet-marketplace/marketplace",
+   "about": "Hardened filesystem for AI agents — jailed root, read-only default, traversal/symlink-safe."
+  },
+  {
+   "package": "@j0hanz/filesystem-mcp",
+   "version": "2.23.0",
+   "server": "io.github.j0hanz/filesystem-mcp",
+   "term": "filesystem",
+   "repo": "https://github.com/j0hanz/filesystem-mcp",
+   "about": "Filesystem MCP server for AI assistants."
+  },
+  {
+   "package": "bookmarks-lifecycle",
+   "version": "0.2.0",
+   "server": "io.github.Fisher521/bookmarks-lifecycle",
+   "term": "bookmark",
+   "repo": "https://github.com/Fisher521/bookmarks-lifecycle",
+   "about": "Bookmarks on a decision clock: 24 hours to decide, 30 days to watch, or keep. Never deletes."
+  },
+  {
+   "package": "bookmarks-mcp",
+   "version": "0.1.0",
+   "server": "io.github.Fisher521/bookmarks-mcp",
+   "term": "bookmark",
+   "repo": "https://github.com/Fisher521/bookmarks-mcp",
+   "about": "Read-only MCP server for browser bookmarks: Chrome, Safari, Firefox, and read-later exports."
+  },
+  {
+   "package": "@mrfentmen/lab-journal-audit-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lab-journal-audit-mcp",
+   "term": "journal",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lab journal audit in the Science & Lab lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/lab-journal-compare-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lab-journal-compare-mcp",
+   "term": "journal",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lab journal compare in the Science & Lab lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/lab-journal-guide-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lab-journal-guide-mcp",
+   "term": "journal",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lab journal guide in the Science & Lab lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/lab-journal-tracker-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lab-journal-tracker-mcp",
+   "term": "journal",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lab journal tracker in the Science & Lab lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "agent-trading-journal",
+   "version": "0.1.0",
+   "server": "io.github.smizxe/agent-trading-journal",
+   "term": "journal",
+   "repo": "https://github.com/smizxe/agent-trading-journal",
+   "about": "AI trading journal: your agent logs trades from chart screenshots and checks your own rules."
+  },
+  {
+   "package": "@readystack/autohotkey-toml-devicetree-snippets",
+   "version": "0.1.5",
+   "server": "io.github.jmshinhwa/autohotkey-toml-devicetree-snippets",
+   "term": "snippet",
+   "repo": "https://github.com/jmshinhwa/readystack-themes",
+   "about": "A DeviceTree overlay with status = \"enabled\" boots the node disabled and a TOML integer with a leadi"
+  },
+  {
+   "package": "@readystack/config-dsl-lint-snippet-pack",
+   "version": "0.1.4",
+   "server": "io.github.jmshinhwa/config-dsl-lint-snippet-pack",
+   "term": "snippet",
+   "repo": "https://github.com/jmshinhwa/readystack-themes",
+   "about": "Your config files are never compiled — nothing fails until deploy. 36 snippets and 28 lint rules for"
+  },
+  {
+   "package": "@mrfentmen/yasnippet-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/yasnippet-mcp",
+   "term": "snippet",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "YASnippet MCP: read, check, lint, scaffold and run code."
+  },
+  {
+   "package": "webperf-snippets",
+   "version": "1.21.0",
+   "server": "io.github.nucliweb/webperf-snippets",
+   "term": "snippet",
+   "repo": "https://github.com/nucliweb/webperf-snippets",
+   "about": "Measure Core Web Vitals and debug web performance with 56 snippets in a headless Chromium"
+  },
+  {
+   "package": "@codehabits/mcp",
+   "version": "0.1.4",
+   "server": "io.github.codehabits-dev/codehabits-mcp",
+   "term": "habit",
+   "repo": "https://github.com/codehabits-dev/codehabits",
+   "about": "Team conventions, anti-patterns, and domain knowledge from .codehabits/ for AI coding agents."
+  },
+  {
+   "package": "habitscore-mcp",
+   "version": "1.0.1",
+   "server": "tech.mydev-tools/habitscore",
+   "term": "habit",
+   "repo": "https://github.com/Alyahya96/habitscore-mcp",
+   "about": "Reliability scoring for agent jobs and habit analytics. Pay per call via x402 (USDC on Base)."
+  },
+  {
+   "package": "checklist-templates",
+   "version": "0.1.0",
+   "server": "io.github.comficker/checklist-templates",
+   "term": "checklist",
+   "repo": "https://github.com/comficker/checklist-templates",
+   "about": "410 checklist templates (moving, cleaning, packing, wedding, inspections) with printable PDF links."
+  },
+  {
+   "package": "@mrfentmen/admissions-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/admissions-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of admissions checklist in the Universities lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/asvab-study-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/asvab-study-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of asvab study checklist in the Military lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/attendance-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/attendance-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of attendance checklist in the K-12 Schools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/baby-proof-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/baby-proof-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of baby proof checklist in the Baby Prep lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/bus-route-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/bus-route-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of bus route checklist in the K-12 Schools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/cash-flow-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/cash-flow-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of cash flow checklist in the Money & Books lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/crop-plan-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/crop-plan-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of crop plan checklist in the Food & Farm lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/dbt-model-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/dbt-model-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of dbt model checklist in the Data & AI Ops lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/dorm-life-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/dorm-life-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of dorm life checklist in the Universities lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/drum-loop-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/drum-loop-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of drum loop checklist in the Music & Audio lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/ear-train-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/ear-train-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of ear train checklist in the Music & Audio lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/er-visit-prep-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/er-visit-prep-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of er visit prep checklist in the Hospital lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/field-trip-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/field-trip-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of field trip checklist in the K-12 Schools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/food-bank-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/food-bank-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of food bank checklist in the Nonprofits & Community lane. 25 MCP tools"
+  },
+  {
+   "package": "@mrfentmen/food-truck-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/food-truck-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of food truck checklist in the Food & Farm lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/food-waste-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/food-waste-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of food waste checklist in the Food & Farm lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/go-bag-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/go-bag-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of go bag checklist in the Go Bag lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/grade-book-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/grade-book-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of grade book checklist in the K-12 Schools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/gym-bag-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/gym-bag-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of gym bag checklist in the Strength Plan lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/invoicing-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/invoicing-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of invoicing checklist in the Money & Books lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/job-post-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/job-post-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of job post checklist in the HR & Hiring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/k9-unit-guide-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/k9-unit-guide-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of k9 unit guide checklist in the Police lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/lasik-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lasik-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lasik checklist in the Health & Wellness lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/lost-pet-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/lost-pet-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of lost pet checklist in the Pets & Animals lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/meal-plan-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/meal-plan-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of meal plan checklist in the Food & Farm lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/payroll-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/payroll-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of payroll checklist in the Money & Books lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/pet-food-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/pet-food-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of pet food checklist in the Pets & Animals lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/rag-check-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/rag-check-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of rag check checklist in the AI Test Tools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/registrar-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/registrar-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of registrar checklist in the Universities lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/sales-tax-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/sales-tax-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of sales tax checklist in the Money & Books lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/spa-menu-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/spa-menu-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of spa menu checklist in the Beauty & Body lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/star-gaze-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/star-gaze-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of star gaze checklist in the Science & Lab lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/team-roster-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/team-roster-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of team roster checklist in the HR & Hiring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/thesis-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/thesis-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of thesis checklist in the Universities lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/time-off-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/time-off-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of time off checklist in the HR & Hiring lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "@mrfentmen/tool-call-checklist-mcp",
+   "version": "1.0.0",
+   "server": "io.github.mrfentmen/tool-call-checklist-mcp",
+   "term": "checklist",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Real local JSON analysis of tool call checklist in the AI Test Tools lane. 25 MCP tools, no paywall."
+  },
+  {
+   "package": "scandiary",
+   "version": "0.2.1",
+   "server": "io.github.Yedigarli/scandiary",
+   "term": "diary",
+   "repo": "https://github.com/Yedigarli/scandiary-cli",
+   "about": "Accessibility check (axe-core, WCAG A/AA) for sites you build, with a fix prompt for your AI tool."
+  },
+  {
+   "package": "@agentutility/mcp-locale",
+   "version": "0.8.7",
+   "server": "ai.agentutility/mcp-locale",
+   "term": "local",
+   "repo": "https://github.com/rooz21/x402",
+   "about": "MCP server for the @agentutility locale cluster — pay-per-call x402 tools, no API keys, USDC on…"
+  },
+  {
+   "package": "@rightmark/local-custody-mcp",
+   "version": "1.0.0",
+   "server": "ai.rightmark/local-custody",
+   "term": "local",
+   "repo": null,
+   "about": "Zero-network local stdio MCP for Rightmark Repo Check v2.5.1 and Clean Room metadata custody."
+  },
+  {
+   "package": "@workpods/local-seo",
+   "version": "1.0.1",
+   "server": "ai.workpods/local-seo",
+   "term": "local",
+   "repo": "https://github.com/WorkPodsAgents/local-seo",
+   "about": "Audit Google Business Profiles, reviews and Maps rankings, and check a site's NAP and schema."
+  },
+  {
+   "package": "@areaform/mcp",
+   "version": "0.3.0",
+   "server": "app.areaform/areaform-local",
+   "term": "local",
+   "repo": "https://github.com/areaform/areaform",
+   "about": "Turn a Figma frame or an image of a floor plan into an Areaform plan file, on your computer."
+  },
+  {
+   "package": "@hovecapital/read-only-mysql-mcp-server",
+   "version": "0.1.1",
+   "server": "capital.hove/read-only-local-mysql-mcp-server",
+   "term": "local",
+   "repo": "https://github.com/hovecapital/read-only-local-mysql-mcp-server",
+   "about": "MCP server for read-only MySQL database queries in Claude Desktop"
+  },
+  {
+   "package": "@hovecapital/read-only-postgres-mcp-server",
+   "version": "0.1.0",
+   "server": "capital.hove/read-only-local-postgres-mcp-server",
+   "term": "local",
+   "repo": "https://github.com/hovecapital/read-only-local-postgres-mcp-server",
+   "about": "MCP server for read-only PostgreSQL database queries in Claude Desktop"
+  },
+  {
+   "package": "instantlocalhost-mcp",
+   "version": "1.1.1",
+   "server": "com.instantlocalhost/instantlocalhost",
+   "term": "local",
+   "repo": null,
+   "about": "Share localhost on a public HTTPS URL over SSH; read, inspect and replay the requests that hit it."
+  },
+  {
+   "package": "local-mcp",
+   "version": "3.0.458",
+   "server": "com.local-mcp/local-mcp",
+   "term": "local",
+   "repo": "https://github.com/colibird-ai/local-mcp-releases",
+   "about": "Mac & Windows: let ChatGPT, Claude & Cursor use your email, calendar, iMessage, Teams, files."
+  },
+  {
+   "package": "gemini-local-master-hub",
+   "version": "2.11.5",
+   "server": "io.github.441777523/gemini-local-master-hub",
+   "term": "local",
+   "repo": "https://github.com/441777523/gemini-local-master-hub",
+   "about": "Universal MCP & OpenAPI hub (53 tools) for Gemini, Muse, Today, Cue, Claude, ChatGPT & local PCs."
+  },
+  {
+   "package": "@reneturcios/localclubs",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/localclubs",
+   "term": "local",
+   "repo": "https://github.com/CloudCorpRecords/localclubs",
+   "about": "Youth sports clubs and stores: listings, fees, registration windows."
+  },
+  {
+   "package": "@reneturcios/localmodels",
+   "version": "0.1.0",
+   "server": "io.github.CloudCorpRecords/localmodels",
+   "term": "local",
+   "repo": "https://github.com/CloudCorpRecords/localmodels",
+   "about": "Talk to a local Ollama server: list, pull, inspect, generate, chat and embed."
+  },
+  {
+   "package": "@codecraftersllc/local-voice-mcp",
+   "version": "0.1.5",
+   "server": "io.github.CodeCraftersLLC/local-voice-mcp",
+   "term": "local",
+   "repo": null,
+   "about": "Give your MCP clients the ability to speak by running local voice models using Chatterbox TTS"
+  },
+  {
+   "package": "localdive",
+   "version": "0.2.5",
+   "server": "io.github.EschatiaLabs/localdive",
+   "term": "local",
+   "repo": "https://github.com/EschatiaLabs/localdive",
+   "about": "The #1 fully local, free and open source alternative to OpenAI Skydive: audio computer use."
+  },
+  {
+   "package": "steam-local-mcp",
+   "version": "0.2.2",
+   "server": "io.github.Jackson-Brooks/steam-local-mcp",
+   "term": "local",
+   "repo": "https://github.com/Jackson-Brooks/steam-local-mcp",
+   "about": "A Windows Steam MCP server with local client controls and optional Steam Web API insights."
+  },
+  {
+   "package": "localize-mcp",
+   "version": "0.1.6",
+   "server": "io.github.JoblessJoe/localize",
+   "term": "local",
+   "repo": "https://github.com/JoblessJoe/localize",
+   "about": "Local LLM does Claude's bulk work: reads logs and files, researches the web, writes test-gated code."
+  },
+  {
+   "package": "local-dfw-mcp",
+   "version": "0.2.6",
+   "server": "io.github.LizzleChen/local-dfw-mcp",
+   "term": "local",
+   "repo": "https://github.com/LizzleChen/local-dfw-mcp",
+   "about": "Your AI's DFW guide: events, appraisals, Dallas 311, crime, floods, schools, utilities, districts."
+  },
+  {
+   "package": "localfig",
+   "version": "0.4.1",
+   "server": "io.github.LucasGorgal/localfig",
+   "term": "local",
+   "repo": "https://github.com/LucasGorgal/localfig",
+   "about": "The Figma desktop app as an MCP server: full Plugin API for AI agents. Local, no token, no quota."
+  },
+  {
+   "package": "rudow-local-mcp",
+   "version": "0.1.5",
+   "server": "io.github.Markera-OU/rudow-local-mcp",
+   "term": "local",
+   "repo": "https://github.com/Markera-OU/rudow-local-mcp",
+   "about": "Local-first MCP server: your AI coding agent reads your own log files. No account, no cloud."
+  },
+  {
+   "package": "locale-guard-cli-mcp",
+   "version": "1.0.0",
+   "server": "io.github.Mohamed-Almarag/locale-guard",
+   "term": "local",
+   "repo": "https://github.com/Mohamed-Almarag/locale-guard",
+   "about": "Checks translation files for missing keys, broken placeholders, plural forms and untranslated text"
+  },
+  {
+   "package": "@tmhs/local-ai-mcp",
+   "version": "0.6.1",
+   "server": "io.github.TMHSDigital/local-ai-mcp",
+   "term": "local",
+   "repo": "https://github.com/TMHSDigital/local-ai-mcp",
+   "about": "Run, fit, and route work to local LLMs (Ollama, LM Studio, llama.cpp, MLX, vLLM, and more)."
+  },
+  {
+   "package": "@astandrik/local-ydb-mcp",
+   "version": "0.19.1",
+   "server": "io.github.astandrik/local-ydb-mcp",
+   "term": "local",
+   "repo": "https://github.com/astandrik/local-ydb-toolkit",
+   "about": "Operate local-ydb deployments through local or SSH-backed MCP tools."
+  },
+  {
+   "package": "rxlocal-mcp",
+   "version": "0.4.0",
+   "server": "io.github.chrischall/rxlocal-mcp",
+   "term": "local",
+   "repo": "https://github.com/chrischall/rxlocal-mcp",
+   "about": "RxLocal pharmacy portal MCP — prescriptions, messages, confirm-gated refill requests"
+  },
+  {
+   "package": "@damoqiongqiu/mcp-local-rag",
+   "version": "0.21.0",
+   "server": "io.github.damoqiongqiu/mcp-local-rag",
+   "term": "local",
+   "repo": "https://github.com/damoqiongqiu/mcp-local-rag",
+   "about": "Semantic code & doc search with keyword boost. AST code nav, auto HF mirror, local, privacy-first."
+  },
+  {
+   "package": "@damoqiongqiu/mcp-local-translate",
+   "version": "0.1.11",
+   "server": "io.github.damoqiongqiu/mcp-local-translate",
+   "term": "local",
+   "repo": "https://github.com/damoqiongqiu/mcp-local-translate",
+   "about": "Local NLLB translation for 200+ languages. Zero cloud, zero cost, runs entirely on your machine."
+  },
+  {
+   "package": "@awareness.market/local",
+   "version": "0.21.1",
+   "server": "io.github.everest-an/awareness-local",
+   "term": "local",
+   "repo": "https://github.com/everest-an/Awareness-Market",
+   "about": "Local-first persistent memory for AI coding agents - 96.0% R@5 on LongMemEval, zero LLM calls."
+  },
+  {
+   "package": "@giovane.martins/localstack",
+   "version": "1.1.5",
+   "server": "io.github.giovanemartins/localstack",
+   "term": "local",
+   "repo": "https://github.com/giovanemartins/localstack-mcp-server",
+   "about": "MCP server for LocalStack AWS services, enabling AI agents to interact with local AWS infra."
+  },
+  {
+   "package": "chatatlas-local",
+   "version": "0.1.5",
+   "server": "io.github.hnt504/chatatlas-local",
+   "term": "local",
+   "repo": "https://github.com/hnt504/chatatlas-local",
+   "about": "Search and read your saved ChatGPT and Claude chats, kept on your own computer."
+  },
+  {
+   "package": "@unlocalhost/unlocalhost",
+   "version": "0.1.1",
+   "server": "io.github.info-arnav/unlocalhost",
+   "term": "local",
+   "repo": "https://github.com/info-arnav/unlocalhost",
+   "about": "Deploy localhost to a private, authenticated link from your AI coding agent."
+  },
+  {
+   "package": "localgym-mcp-server",
+   "version": "0.1.2",
+   "server": "io.github.lo-nau/localgym-mcp-server",
+   "term": "local",
+   "repo": "https://github.com/lo-nau/localgym-mcp-server.git",
+   "about": "Read-only MCP server for UK gym search using the LocalGym Agent API."
+  },
+  {
+   "package": "search-rotation",
+   "version": "0.4.10",
+   "server": "io.github.localfoundry/search-rotation",
+   "term": "local",
+   "repo": "https://github.com/localfoundry/search-rotation-mcp",
+   "about": "MCP server for web search and page extraction across the free tiers of several providers"
+  },
+  {
+   "package": "@localgov-jp/mcp-server",
+   "version": "0.2.3",
+   "server": "io.github.localgov-jp/mcp-server",
+   "term": "local",
+   "repo": "https://github.com/localgov-jp/localgov-mcp-server",
+   "about": "Japan central + municipal subsidies (20,810 grants, 1,627 munis). 8 tools beyond Jグランツ MCP."
+  },
+  {
+   "package": "@getlocalhost/cli",
+   "version": "0.2.0",
+   "server": "io.github.marcellosso/localhost",
+   "term": "local",
+   "repo": "https://github.com/marcellosso/localhost",
+   "about": "Start, stop and read logs of your local dev servers from Claude Code, Cursor and Codex."
+  },
+  {
+   "package": "@mrfentmen/locale-format-mcp",
+   "version": "1.0.1",
+   "server": "io.github.mrfentmen/locale-format-mcp",
+   "term": "local",
+   "repo": "https://github.com/mrfentmen/awesome-servers",
+   "about": "Format numbers, currencies, dates and relative times for any locale using ICU data - fully local."
+  },
+  {
+   "package": "bearing-local-business-mcp",
+   "version": "0.1.0",
+   "server": "io.github.nickoc/bearing-local-business",
+   "term": "local",
+   "repo": null,
+   "about": "Reference MCP server: a demo bakery agents can query for hours, menu, availability, and orders."
+  },
+  {
+   "package": "local-workspace-mcp",
+   "version": "0.2.2",
+   "server": "io.github.peter4leadson/local-workspace-mcp",
+   "term": "local",
+   "repo": "https://github.com/peter4leadson/local-workspace-mcp",
+   "about": "Bounded, read-oriented filesystem, git and named-task tools over authorized workspace roots."
+  },
+  {
+   "package": "localecheck",
+   "version": "0.1.1",
+   "server": "io.github.qinisolabs/localecheck",
+   "term": "local",
+   "repo": "https://github.com/qinisolabs/localecheck",
+   "about": "Verified locale data for AI agents: dates, phone, currency, tax, holidays, addresses (UK/US)"
+  },
+  {
+   "package": "superlocalmemory",
+   "version": "4.2.45",
+   "server": "io.github.qualixar/superlocalmemory",
+   "term": "local",
+   "repo": "https://github.com/qualixar/superlocalmemory",
+   "about": "Local-first memory for AI agents: recall with sources, answer checks, documents, mesh, governance."
+  },
+  {
+   "package": "local-skills-mcp",
+   "version": "0.2.1",
+   "server": "io.github.rkdpa/local-skills-mcp",
+   "term": "local",
+   "repo": null,
+   "about": "Universal MCP server for local filesystem skills with lazy loading and context-efficient discovery"
+  },
+  {
+   "package": "mcp-local-rag",
+   "version": "0.24.1",
+   "server": "io.github.shinpr/mcp-local-rag",
+   "term": "local",
+   "repo": "https://github.com/shinpr/mcp-local-rag",
+   "about": "Easy-to-setup local RAG server with minimal configuration"
+  },
+  {
+   "package": "localmcp-cli",
+   "version": "0.3.0",
+   "server": "io.github.ssesweb/local-mcp",
+   "term": "local",
+   "repo": "https://github.com/ssesweb/local-mcp",
+   "about": "Guarded local MCP server for files, fast search, shell, GUI, and multi-agent orchestration."
+  },
+  {
+   "package": "@studiomeyer/local-memory-mcp",
+   "version": "2.4.5",
+   "server": "io.github.studiomeyer-io/local-memory-mcp",
+   "term": "local",
+   "repo": "https://github.com/studiomeyer-io/local-memory-mcp",
+   "about": "Persistent local AI memory. SQLite + FTS5 + vector search, knowledge graph. No cloud, no API keys."
+  },
+  {
+   "package": "localize-dev",
+   "version": "0.37.0",
+   "server": "io.github.ufortstephen/localize-dev",
+   "term": "local",
+   "repo": "https://github.com/ufortstephen/localize-dev",
+   "about": "Find hardcoded UI text, give it translation keys, translate it and write the locale files."
+  },
+  {
+   "package": "localpdf-mcp",
+   "version": "0.1.8",
+   "server": "io.github.ulinycoin/localpdf-mcp",
+   "term": "local",
+   "repo": null,
+   "about": "Local PDF tools for AI agents: inspect, merge, split, compress, OCR. No uploads."
+  },
+  {
+   "package": "@verygoodplugins/mcp-local-wp",
+   "version": "2.0.0",
+   "server": "io.github.verygoodplugins/mcp-local-wp",
+   "term": "local",
+   "repo": "https://github.com/verygoodplugins/mcp-local-wp",
+   "about": "WordPress database access via Local by Flywheel. Execute read-only MySQL queries and inspect schema."
+  },
+  {
+   "package": "ndjson-local-log-triage-mcp",
+   "version": "0.2.0",
+   "server": "io.github.vola-trebla/ndjson-local-log-triage-mcp",
+   "term": "local",
+   "repo": "https://github.com/vola-trebla/ndjson-local-log-triage-mcp",
+   "about": "Streams NDJSON log triage: query patterns, detect anomalies, summarize timelines without full load."
+  },
+  {
+   "package": "wrangler-local-mcp",
+   "version": "0.1.2",
+   "server": "io.github.xudukongju/wrangler-local-mcp",
+   "term": "local",
+   "repo": "https://github.com/xudukongju/wrangler-local-mcp",
+   "about": "Read-only local Cloudflare Wrangler state inspector (D1, KV, R2, Durable Objects, traces)."
+  }
+ ]
+}

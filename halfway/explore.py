@@ -1,0 +1,228 @@
+"""Kills a tool at each point where it changes something, retries, and judges."""
+import difflib
+import os
+import shutil
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+from .session import Died, Session, fill
+from .state import DATABASE, mask, snapshot, words
+from .trace import Tracer
+
+SAFE, LITTER, BLOCKED, DUPLICATED, TORN, STUCK, UNKNOWN = (
+    "safe", "litter", "blocked", "duplicated", "torn", "stuck", "cannot tell")
+WORST_FIRST = [STUCK, TORN, DUPLICATED, BLOCKED, LITTER, SAFE]
+PROMISE_KEPT = (SAFE, LITTER, BLOCKED)  # the data ends up right
+
+
+class Explorer:
+    def __init__(self, spec, case, scratch, max_points=60):
+        self.spec, self.case, self.max_points = spec, case, max_points
+        self.scratch = tempfile.mkdtemp(dir=scratch)
+        self.base = f"{self.scratch}/r0000"  # as long as the names of its copies, see fresh()
+        self.runs = 0
+        self.known = set()  # words that every clean run agrees on
+
+    def open(self, root):
+        return Session(self.spec["cmd"], root, self.spec.get("env"))
+
+    def invoke(self, session, call, root, stop=lambda: False):
+        return session.call(call["tool"], fill(call.get("args", {}), root), stop)
+
+    def prepare(self):
+        """Builds the starting state once. Every run begins from a copy of it."""
+        os.makedirs(f"{self.base}/work")
+        for name, text in self.spec.get("files", {}).items():
+            path = f"{self.base}/work/{name}"
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as f:
+                f.write(text)
+        os.makedirs(f"{self.base}/home")
+        for cmd in self.spec.get("prepare", []):
+            subprocess.run(fill(cmd, self.base), check=True, cwd=f"{self.base}/work", capture_output=True,
+                           env={**os.environ, "HOME": f"{self.base}/home"})
+        s = self.open(self.base)
+        try:
+            for step in self.case.get("setup", []):
+                r = self.invoke(s, step, self.base)
+                if r.get("isError"):
+                    raise ValueError(f"setup call failed: {str(r)[:300]}")
+        finally:
+            s.close()
+
+    def view(self, state):
+        out = []
+        for path, body in state:
+            lines = mask(body, self.known).splitlines()
+            if body.startswith(DATABASE):
+                lines.sort()  # rows have no order, and random IDs would give them one
+            out.append((mask(path, self.known), "\n".join(lines)))
+        return sorted(out)
+
+    def fresh(self):
+        self.runs += 1
+        root = f"{self.scratch}/r{self.runs:04d}"
+        shutil.copytree(self.base, root, symlinks=True)
+        for folder, _, files in os.walk(root):  # stored absolute paths must point at the copy
+            for path in (os.path.join(folder, f) for f in files):
+                if os.path.islink(path):
+                    continue
+                with open(path, "rb") as f:
+                    old = f.read()
+                new = old.replace(self.base.encode(), root.encode())
+                if new != old:
+                    with open(path, "r+b") as f:
+                        f.write(new)
+        return root
+
+    def complete(self, times=1, root=None):
+        """Calls the tool normally; returns (all calls worked, raw final state)."""
+        root = root or self.fresh()
+        ok = True
+        s = self.open(root)
+        try:
+            for _ in range(times):
+                ok = not self.invoke(s, self.case, root).get("isError") and ok
+        finally:
+            s.close()
+        return ok, snapshot(root)
+
+    def traced(self, kill_at=None):
+        root = self.fresh()
+        s = self.open(root)
+        try:
+            t = Tracer(s, root, f"{root}.log", kill_at)
+            try:
+                reply = self.invoke(s, self.case, root, stop=t.killed if kill_at else lambda: False)
+                t.settle()
+            except Died:
+                reply = None
+        finally:
+            s.kill()
+        return root, t.finish(), reply
+
+    def points(self):
+        _, events, reply = self.traced()
+        if reply is None or reply.get("isError"):
+            raise ValueError(f"tool call failed: {str(reply)[:300]}")
+        replies = [i for i, e in enumerate(events) if e.target == "reply"]
+        return events[:replies[-1] + 1] if replies else events
+
+    def steps(self, events):
+        return [(e.syscall, mask(e.target, self.known)) for e in events]
+
+    def crash(self, events, k, once, twice, repeat_ok, attempts=15):
+        """Kills at event k. Tries again if the kill missed or threads ran in another order."""
+        aim = events[k]
+        for _ in range(attempts):
+            root, seen, _ = self.traced(aim)
+            # If a child process was the one killed, the server may still manage
+            # to reply. That is harmless; any further change to disk is not.
+            wanted = [e for e in events[:k + 1] if events[k].first or e.thread == events[k].thread]
+            late = {e.target for e in seen[len(wanted):]} - {"reply"}
+            if self.steps(seen[:len(wanted)]) == self.steps(wanted):
+                if seen[len(wanted) - 1].cut and not late:
+                    break
+                # Unrelated calls shift the count from run to run: aim at the new one.
+                aim = aim._replace(nth=seen[len(wanted) - 1].nth)
+        else:
+            return {"point": k, "verdict": UNKNOWN, "why": "could not hit this point reliably"}
+        out = {"point": k, "at": " ".join(self.steps(events)[k])}
+        broken = self.view(snapshot(root))
+        verdict, after, why = self.retry(root, once, twice, repeat_ok)
+        if verdict == STUCK:  # is it for good, or only until a leftover lock expires?
+            age(root)
+            later, state, _ = self.retry(root, once, twice, repeat_ok)
+            if later != STUCK:
+                verdict = BLOCKED if later in PROMISE_KEPT else later
+                after, why = state, f"refused at first ({why}), accepted after an hour"
+        out["verdict"] = verdict
+        if verdict != SAFE:
+            out |= {"why": why, "diff": diff(once, after or broken)}
+        return out
+
+    def retry(self, root, once, twice, repeat_ok):
+        try:
+            ok, after = self.complete(root=root)
+        except Died as e:
+            return STUCK, None, str(e)
+        after = self.view(after)
+        return judge(ok, after, once, twice, repeat_ok), after, "" if ok else "the retry returned an error"
+
+    def run(self, workers=4, only=None):
+        self.prepare()
+        clean = [self.complete() for _ in range(3)]
+        if not all(ok for ok, _ in clean):
+            return {"verdict": UNKNOWN, "why": "the call fails even without a crash"}
+        traces = [self.points() for _ in range(2)]
+        self.known = set.intersection(
+            *(words(part for item in state for part in item) for _, state in clean)
+        ) | set.intersection(*(words(e.target for e in events) for events in traces))
+        clean = [(ok, self.view(state)) for ok, state in clean]
+        once, start, events = clean[0][1], self.view(snapshot(self.base)), traces[0]
+        if any(state != once for _, state in clean):
+            return {"verdict": UNKNOWN, "why": "clean runs differ from each other",
+                    "diff": diff(once, next(s for _, s in clean if s != once))}
+        twice_ok, twice = self.complete(times=2)
+        twice = self.view(twice)
+        reachable = [k for k, e in enumerate(events) if e.reachable]
+        chosen = only if only is not None else [
+            reachable[i] for i in sample(len(reachable), self.max_points)]
+        with ThreadPoolExecutor(workers) as pool:
+            hits = list(pool.map(lambda k: self.crash(events, k, once, twice, twice_ok), chosen))
+        judged = [h for h in hits if h["verdict"] != UNKNOWN]
+        verdict = next((v for v in WORST_FIRST if any(h["verdict"] == v for h in judged)), UNKNOWN)
+        why = {}
+        if verdict in PROMISE_KEPT and only is None and len(judged) < len(events):
+            # never pass a tool on partial evidence
+            why = {"why": f"nothing worse than '{verdict}', but some crash points were not tested"}
+            verdict = UNKNOWN
+        return {
+            "verdict": verdict, **why, "changes_state": once != start,
+            "points": len(events), "tried": len(chosen), "judged": len(judged),
+            "events": [" ".join(step) for step in self.steps(events)], "crashes": hits,
+            # what simpler checks would have concluded
+            "baseline_twice": SAFE if twice == once and twice_ok else "changed or failed",
+            "baseline_lost_reply": next((h["verdict"] for h in reversed(hits)
+                                         if h["verdict"] != UNKNOWN and h["at"].endswith("reply")), UNKNOWN),
+        }
+
+    def cleanup(self):
+        shutil.rmtree(self.scratch, ignore_errors=True)
+
+
+def judge(ok, after, once, twice, repeat_ok):
+    """repeat_ok: whether calling twice works without a crash. If it does not, an
+    error after the crash may only mean "already done", so the state decides."""
+    if not ok and repeat_ok:
+        return STUCK
+    if after == once:
+        return SAFE
+    extra = list(after)
+    if after != twice and all(item in extra and not extra.remove(item) for item in once):
+        return LITTER  # everything is right, plus leftover files
+    if not ok:
+        return STUCK
+    return DUPLICATED if after == twice else TORN
+
+
+def age(root, seconds=3600):
+    """Makes everything look an hour old, instead of waiting for locks to expire."""
+    for folder, _, files in os.walk(root):
+        for path in [folder, *(os.path.join(folder, f) for f in files)]:
+            t = os.lstat(path).st_mtime - seconds
+            os.utime(path, (t, t), follow_symlinks=False)
+
+
+def sample(n, limit):
+    """All points, or an even spread that always includes the last one."""
+    if n <= limit:
+        return list(range(n))
+    return sorted({round(i * (n - 1) / (limit - 1)) for i in range(limit)})
+
+
+def diff(want, got):
+    flat = lambda s: [f"{path}: {line}" for path, body in s for line in (body.splitlines() or [""])]
+    lines = difflib.unified_diff(flat(want), flat(got), "ran once", "after crash and retry", n=0, lineterm="")
+    return [line[:240] for line in lines][:40]

@@ -1,0 +1,8 @@
+{
+  "name": "planted",
+  "cmd": ["python", "/app/tests/planted.py"],
+  "cases": [
+    {"tool": "atomic_order", "args": {"id": "A1"}},
+    {"tool": "two_file_order", "args": {"id": "A1"}}
+  ]
+}

@@ -1,0 +1,126 @@
+{
+ "crbro-memory/crbro_context": [
+  "broken promise",
+  "Killed while holding its .lock.guard file, every later call to this store is refused. The author left this on purpose and says so in the code; a separate maintenance step clears guards older than 10 minutes."
+ ],
+ "crbro-memory/crbro_map": [
+  "broken promise",
+  "Same leftover guard file as crbro_context."
+ ],
+ "crbro-memory/crbro_consolidate": [
+  "broken promise",
+  "Same guard file. Also, a repeat appends the session summary a second time."
+ ],
+ "crbro-memory/crbro_learn": [
+  "damage",
+  "Same guard file, but this tool makes no promise."
+ ],
+ "toon-memory/memory_checkpoint": [
+  "broken promise",
+  "Documented as one checkpoint per session, but a new random session ID is made on every call unless TOON_MEMORY_SESSION_ID is set, so every repeat adds a checkpoint. Needs no crash."
+ ],
+ "hippo-memory/hippo_learn": [
+  "broken promise",
+  "The lesson reaches the database but its markdown copy is never written: the retry sees it as a duplicate and skips it. Recall still works. The code writes the copy after the commit and treats it as best effort."
+ ],
+ "filesystem-mcp/str_replace": [
+  "damage",
+  "The file is emptied before the new text is written. After a crash the user's text is gone and the retry fails."
+ ],
+ "filesystem-mcp/insert": [
+  "damage",
+  "As str_replace, but the retry reports success with the original text lost."
+ ],
+ "project-knowledge-mcp/register_project": [
+  "damage",
+  "The JSON file is rewritten in place. The retry treats the emptied file as a new store, so all older projects are lost silently."
+ ],
+ "project-knowledge-mcp/register_feature": [
+  "damage",
+  "Same in-place rewrite: older features are lost silently."
+ ],
+ "project-knowledge-mcp/remove_feature": [
+  "damage",
+  "Same in-place rewrite: the whole store is left empty."
+ ],
+ "tan-memory/reminder_write": [
+  "damage",
+  "The reminders file is rewritten in place. The retry succeeds, and older reminders are gone. Also seen in 0.5.1."
+ ],
+ "j0hanz__filesystem-mcp/move": [
+  "damage",
+  "The file is first renamed to .mcp-<random>.moving. After a crash it stays there, and the retry says the source does not exist."
+ ],
+ "j0hanz__filesystem-mcp/create": [
+  "damage",
+  "Two files, one written. The retry refuses because the first exists, so the second is never created."
+ ],
+ "memory-vault/create": [
+  "damage",
+  "The note is saved but is missing from the index. The retry says it already exists. The next successful change to that folder rebuilds the index."
+ ],
+ "abhishekmcp__notes/rename_tag": [
+  "false alarm",
+  "Only the internals of a search index differ; notes and search answers are right."
+ ],
+ "abhishekmcp__notes/move_note": [
+  "false alarm",
+  "Only the internals of a search index differ."
+ ],
+ "abhishekmcp__notes/append_note": [
+  "false alarm",
+  "Only the internals of a search index differ, plus a plain repeat."
+ ],
+ "neurodivergent-memory/store_memory": [
+  "false alarm",
+  "The tool gives each note a random word as a name, and the word happened to appear elsewhere."
+ ],
+ "aide-memory/aide_forget": [
+  "false alarm",
+  "Only a usage log has one extra row."
+ ],
+ "tan-memory/memory_add": [
+  "false alarm",
+  "Only the audit log has one extra line."
+ ],
+ "tan-memory/journal_write": [
+  "false alarm",
+  "Only the audit log has one extra line."
+ ],
+ "memory-vault/rename": [
+  "damage",
+  "The file is renamed but the index still lists the old name. The retry says the old file does not exist. The next successful change to that folder rebuilds the index."
+ ],
+ "fimemory/fimemory_create": [
+  "false alarm",
+  "The topic's empty log file is missing, but the next log call creates it."
+ ],
+ "fimemory/fimemory_log": [
+  "plain repeat",
+  "A second copy of the log entry. No promise was made."
+ ],
+ "aide-memory/aide_remember": [
+  "plain repeat",
+  "A second copy of the memory. No promise was made."
+ ],
+ "outask/create_task": [
+  "plain repeat",
+  "A second copy of the task. No promise was made."
+ ],
+ "hippo-memory/hippo_remember": [
+  "plain repeat",
+  "A second copy of the memory. No promise was made."
+ ],
+ "ai-notes-agent-task-manager-notehandoff-mcp/note_add": [
+  "unclear",
+  "The retry recognises the note, but its extra details and the usage count are not filled in. They may be filled in later; not followed up."
+ ],
+ "bothpage-mcp/note_add": [
+  "unclear",
+  "The index lists notes in the order of their random IDs, and the retry is refused. Not settled whether it is refused as a duplicate or by the lock."
+ ],
+ "task-eta-mcp/start_task": [
+  "unclear",
+  "Probably only a leftover temporary file whose random name sorts differently. Not settled."
+ ]
+}

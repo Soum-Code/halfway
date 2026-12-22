@@ -148,6 +148,9 @@ python pilot/report.py pilot/results.jsonl
 Leave out `--only` to run all of it, which takes about five minutes on a laptop when split three ways with `--shard`.
 Package versions are pinned in `pilot/install.txt`, but not the versions of their own dependencies.
 
+I repeated the whole pilot once on a freshly built image: 76 of 78 verdicts were the same, including all 16 failures in
+the table. The other two moved between "cannot tell" and "safe" or "blocked".
+
 ## Related work
 
 Crash-point testing is an old idea in file systems and databases. Halfway applies it to MCP tools and to the promise

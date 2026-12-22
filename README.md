@@ -39,7 +39,7 @@ TORN         planted/two_file_order  (declared safe to repeat; 7/7 points; 2.1s)
 To test your own server, install it in an image built `FROM halfway` (see `pilot/Dockerfile`) and describe it in a
 file like `examples/planted.json`: the command that starts it, and for each tool some arguments and, if needed,
 `setup` calls. `{work}` stands for the server's working folder. The exit code is 1 if a tool that is declared safe
-to repeat turns out not to be, so it can run in CI.
+to repeat turns out not to be, 2 if something could not be tested, and 0 otherwise, so it can run in CI.
 
 ## Verdicts
 
@@ -113,6 +113,7 @@ before testing any of them. 42 of the 57 started.
 - I wrote one or two inputs per tool by hand. Other inputs may behave differently.
 - The process is killed, not the machine. Losing power can do more damage, because unsaved disk buffers go too.
 - Many of these windows last well under a millisecond. Halfway shows what can happen, not how often.
+- Changes made through memory-mapped files or `io_uring` are not seen as crash points.
 - Only local files are compared. Effects on remote services are not seen.
 - Tools with more than 40 crash points were sampled, so they can fail here but never pass.
 - Values that differ between clean runs, such as IDs and times, are ignored. A bug that only affects such a value is missed.

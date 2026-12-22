@@ -1,8 +1,10 @@
+import json
 import sqlite3
 import sys
 
 import pytest
 
+from halfway.__main__ import main
 from halfway.explore import Explorer, judge, sample
 from halfway.state import clean, mask, snapshot
 from halfway.trace import parse
@@ -19,6 +21,21 @@ def test_planted_verdict(name, tmp_path):
     if verdict != "cannot tell":
         assert r["judged"] == r["tried"], r
         assert r["baseline_twice"] == twice
+
+
+@pytest.mark.parametrize("tool, args, code", [
+    ("atomic_order", [], 0), ("two_file_order", ["--point", "3"], 1), ("no_such_tool", [], 2),
+    ("atomic_order", ["--tool", "typo"], 2)])
+def test_exit_code(tool, args, code, tmp_path):
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({**SPEC, "cases": [{"tool": tool, "args": {"id": "A1"}}]}))
+    assert main([str(spec), *args]) == code
+
+
+def test_exit_code_when_the_server_does_not_start(tmp_path):
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"name": "x", "cmd": ["false"], "cases": []}))
+    assert main([str(spec)]) == 2
 
 
 def test_a_missed_kill_is_not_a_pass(tmp_path):

@@ -6,7 +6,7 @@ import tempfile
 import time
 
 from .explore import PROMISE_KEPT, SAFE, UNKNOWN, Explorer
-from .session import Session
+from .session import Died, Session
 
 
 def main(argv=None):
@@ -20,13 +20,17 @@ def main(argv=None):
     a = p.parse_args(argv)
     with open(a.spec) as f:
         spec = json.load(f)
-    broken = 0
+    verdicts, broken = [], 0
     with tempfile.TemporaryDirectory(prefix="halfway-") as scratch:
-        s = Session(spec["cmd"], f"{scratch}/list", spec.get("env"))
         try:
-            tools = {t["name"]: t for t in s.tools()}
-        finally:
-            s.close()
+            s = Session(spec["cmd"], f"{scratch}/list", spec.get("env"))
+            try:
+                tools = {t["name"]: t for t in s.tools()}
+            finally:
+                s.close()
+        except (Died, OSError) as err:
+            print(f"could not start the server: {err}", file=sys.stderr)
+            return 2
         if a.list:
             print(json.dumps(list(tools.values()), indent=1))
             return 0
@@ -44,12 +48,15 @@ def main(argv=None):
                 e.cleanup()
             r = {"server": spec["name"], "tool": case["tool"], "hints": hints,
                  "promised_safe": promised, "seconds": round(time.monotonic() - began, 1), **r}
+            verdicts.append(r["verdict"])
             broken += promised and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN)
             report(r)
             if a.out:
                 with open(a.out, "a") as f:
                     f.write(json.dumps(r) + "\n")
-    return 1 if broken else 0
+    if broken:
+        return 1
+    return 2 if not verdicts or UNKNOWN in verdicts else 0  # untested is not a pass
 
 
 def report(r):

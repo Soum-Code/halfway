@@ -79,6 +79,15 @@ A tool passes only if **every** crash point was tested. Otherwise the answer is 
 
 \* declared safe to repeat. These 16 tools come down to 10 separate causes.
 
+Reported to the maintainers in December 2026:
+[filesystem-mcp](https://github.com/domdomegg/filesystem-mcp/issues/54) (with a [fix](https://github.com/domdomegg/filesystem-mcp/pull/55)),
+[project-knowledge-mcp](https://github.com/punic-pillars/project-knowledge-mcp/issues/15),
+[tan-memory](https://github.com/heenljy/tan-memory/issues/1),
+[toon-memory](https://github.com/LuiggiVal08/toon-memory/issues/4),
+[crbro-memory](https://github.com/Octonove/crbro-memory/issues/7) and
+[@j0hanz/filesystem-mcp](https://github.com/j0hanz/filesystem-mcp/issues/324).
+Not reported: `hippo-memory`, where only a best-effort copy is affected, and `memory-vault`, which has no public issue tracker.
+
 The official `@modelcontextprotocol/server-memory` 2.2.4 kept its promise: a crash can block it for a while, but the data
 always ended up right.
 
@@ -141,5 +150,15 @@ Package versions are pinned in `pilot/install.txt`, but not the versions of thei
 ## Related work
 
 Crash-point testing is an old idea in file systems and databases. Halfway applies it to MCP tools and to the promise
-they make about retries. The closest work I found is a recent paper that checks retry safety using contracts written by hand
-([arXiv 2611.23307](https://arxiv.org/abs/2611.23307)).
+they make about retries. As of December 2026, the closest work I found:
+
+- [Checking Retry Transparency in Agent Tools](https://arxiv.org/abs/2611.23307) checks retry safety of agent tools
+  against contracts written by hand. Halfway needs no contract: one clean run is the reference.
+- [Promptly Crashed](https://arxiv.org/abs/2612.18011) also uses `strace` to explore crash points, including power loss,
+  but tests what coding agents such as Claude Code do to files, not MCP servers or their retry hints.
+- [oncecall](https://github.com/JASHD12/oncecall) audits MCP servers for repeated effects after a lost reply. It does not
+  kill the server partway through a call. In this pilot, a lost reply alone revealed 6 of the 16 failures.
+
+## Licence
+
+MIT, see `LICENSE`.

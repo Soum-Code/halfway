@@ -52,6 +52,22 @@ def test_power_cut_model_follows_every_way_to_write(tmp_path):
     assert not p["why"] and p["states"] > 5, p
 
 
+def test_a_power_cut_that_loses_data_fails_the_check(tmp_path, capsys):
+    spec = tmp_path / "spec.json"
+    case = {"tool": "atomic_order", "args": {"id": "A1"}, "setup": [{"tool": "atomic_order", "args": {"id": "A0"}}]}
+    spec.write_text(json.dumps({**SPEC, "cases": [case]}))
+    assert main([str(spec), "--power"]) == 1
+    said = capsys.readouterr().out
+    assert "OLDER DATA IS LOST, even after the tool reported success; ext4" in said, said
+
+
+def test_a_log_that_cannot_be_read_only_costs_the_power_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(power, "replay", lambda *_: 1 / 0)
+    e = Explorer(SPEC, {"tool": "atomic_order", "args": {"id": "A1"}}, tmp_path)
+    e.run(only=[])
+    assert e.power()["verdict"] == "cannot tell"
+
+
 def test_only_the_last_message_is_the_reply(tmp_path):
     (tmp_path / "a").write_text("old")
     disk = power.Disk(str(tmp_path), [])

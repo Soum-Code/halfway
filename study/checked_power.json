@@ -1,0 +1,122 @@
+{
+ "abhishekmcp__notes/append_note": [
+  "other",
+  "only the index is emptied, on a real machine as well; the older notes are not touched"
+ ],
+ "abhishekmcp__notes/create_note": [
+  "other",
+  "only the index is emptied, on a real machine as well; the older notes are not touched"
+ ],
+ "abhishekmcp__notes/daily_note": [
+  "other",
+  "only the index is emptied, on a real machine as well; the older notes are not touched"
+ ],
+ "abhishekmcp__notes/delete_note": [
+  "other",
+  "only the index is emptied, on a real machine as well; the older notes are not touched"
+ ],
+ "ai-notes-agent-task-manager-notehandoff-mcp/note_add": [
+  "other",
+  "only a counter for the free plan is emptied, on a real machine as well; the notes are in an SQLite database"
+ ],
+ "ai-notes-memo-note-taking-quick-capture-memory-second-brain-timeline-noterecall-mcp/note_add": [
+  "other",
+  "only a counter for the free plan is emptied, on a real machine as well; the notes are in an SQLite database"
+ ],
+ "aide-memory/aide_forget": [
+  "other",
+  "files generated from the SQLite database, which is flushed. The server was too slow for the virtual machine, so this was not confirmed there"
+ ],
+ "aide-memory/aide_remember": [
+  "other",
+  "files generated from the SQLite database, which is flushed. The server was too slow for the virtual machine, so this was not confirmed there"
+ ],
+ "aide-memory/aide_update": [
+  "other",
+  "files generated from the SQLite database, which is flushed. The server was too slow for the virtual machine, so this was not confirmed there"
+ ],
+ "withheld-2/tool-1": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds the day's journal"
+ ],
+ "withheld-2/tool-2": [
+  "other",
+  "a project page is emptied, on a real machine as well, but in this test it held only its template"
+ ],
+ "withheld-3/tool-1": [
+  "other",
+  "the server's own state or search index is emptied, not a user's record; the server may then refuse to work"
+ ],
+ "withheld-3/tool-2": [
+  "other",
+  "the server's own state or search index is emptied, not a user's record; the server may then refuse to work"
+ ],
+ "withheld-3/tool-3": [
+  "other",
+  "the server's own state or search index is emptied, not a user's record; the server may then refuse to work"
+ ],
+ "withheld-3/tool-4": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds all facts of one project"
+ ],
+ "withheld-3/tool-5": [
+  "other",
+  "the server's own state or search index is emptied, not a user's record; the server may then refuse to work"
+ ],
+ "withheld-3/tool-6": [
+  "other",
+  "the server's own state or search index is emptied, not a user's record; the server may then refuse to work"
+ ],
+ "withheld-4/tool-1": [
+  "other",
+  "on a real machine only the new backup copy was empty, with XFS and with ext4; the text itself was still there"
+ ],
+ "withheld-5/tool-1": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the server then finds none of them"
+ ],
+ "withheld-5/tool-3": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the server then finds none of them"
+ ],
+ "withheld-5/tool-5": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the server then finds none of them"
+ ],
+ "withheld-6/tool-6": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the server then refuses to work"
+ ],
+ "withheld-7/tool-2": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds all unfiled facts. The copy made just before is empty too, an older one survives"
+ ],
+ "withheld-8/tool-1": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-8/tool-3": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-8/tool-4": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-8/tool-5": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-8/tool-6": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-8/tool-7": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds every record, and the retry goes on as if there had been none"
+ ],
+ "withheld-9/tool-3": [
+  "damage",
+  "on a real machine with XFS, the file was empty after the reply and a power cut; with ext4 it was not. It holds one session with its notes"
+ ]
+}

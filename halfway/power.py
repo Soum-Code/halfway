@@ -24,19 +24,27 @@ class Unclear(Exception):
 class File:
     def __init__(self, data=b""):
         self.data, self.safe, self.emptied = bytearray(data), bytes(data), False
+        self.copy = None  # of the data, so that an unchanged file is not copied at every step
 
     def write(self, at, new):
         if at > len(self.data):
             self.data.extend(bytes(at - len(self.data)))
         self.data[at:at + len(new)] = new
+        self.copy = None
+
+    def now(self):
+        if self.copy is None:
+            self.copy = bytes(self.data)
+        return self.copy
 
     def resize(self, size):
         self.emptied |= size == 0 < len(self.data)
         self.data = self.data[:size].ljust(size, b"\0")
+        self.copy = None
         self.safe = self.safe[:size].ljust(size, b"\0")
 
     def flush(self):
-        self.safe = bytes(self.data)
+        self.safe = self.now()
 
 
 class Open:
@@ -76,7 +84,7 @@ class Disk:
 
     def now(self, safe=True):
         """What a power cut would leave at this moment, or with safe=False, a killed process."""
-        return tuple(sorted((path, f if isinstance(f, str) else f.safe if safe else bytes(f.data))
+        return tuple(sorted((path, f if isinstance(f, str) else f.safe if safe else f.now())
                             for path, f in self.files.items())), tuple(sorted(self.folders))
 
     def path(self, folder, name):

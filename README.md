@@ -4,7 +4,7 @@
 
 Halfway finds out. It runs an [MCP](https://modelcontextprotocol.io) server, kills it at each system call that
 changes something, restarts it, repeats the same call, and compares the files on disk with a run that was never
-interrupted. No language model is involved: the verdict comes from the data.
+interrupted. With `--power` it also cuts the power. No language model is involved: the verdict comes from the data.
 
 MCP lets a tool declare itself safe to repeat (`idempotentHint`), and a client may retry on the strength of that.
 Halfway looks for a case where it is not.
@@ -19,6 +19,21 @@ Halfway looks for a case where it is not.
 | killed halfway, then retried | `x` | **success** |
 
 The tool empties the file before writing the new text. The original text is gone, and nothing reports it.
+
+## Reading a memory can erase all of them
+
+This is one of the servers from the study, unmodified, in a virtual machine with an XFS disk. I asked it to look up a memory.
+It answered correctly, and then the machine lost its power:
+
+| the file that holds every memory | size |
+|---|---|
+| before the call | 304 bytes |
+| after the correct answer | 352 bytes |
+| after the power cut | **0 bytes** |
+
+The server counts how often each memory is read, so it writes everything to a new file and renames that over the old one.
+This is the usual way to save safely, and it does survive a crash. But the new content was never flushed to the disk with
+`fsync`, and the rename got there first. On ext4 with default settings the file survived. More under [power cuts](#power-cuts).
 
 ## Try it
 
@@ -57,6 +72,8 @@ reach, such as a database, a file beside its code or an online account, is **cha
 `strace`, and most systems only let it watch other programs after
 `sudo setcap cap_sys_ptrace+ep "$(command -v strace)"`, which gives every user of the machine that right.
 
+`pip install git+https://github.com/Soum-Code/halfway` gives you the same thing as a command, `halfway`, for Linux.
+
 Environment variables are not passed on unless you ask for them with `--env NAME`. To choose the inputs yourself,
 describe the server in a file like `examples/planted.json`: the command, and for each tool some arguments and, if
 needed, `setup` calls. `{work}` stands for the server's working folder.
@@ -70,6 +87,8 @@ needed, `setup` calls. `{work}` stands for the server's working folder.
   with:
     command: node dist/index.js
 ```
+
+Add `options: --power` to cut the power as well.
 
 Use it only where the server cannot reach anything that matters: here it does have a network.
 
@@ -180,6 +199,46 @@ review by a separate AI agent then showed two ways to get a wrong verdict. I fix
 everything again under the same rules. Five servers were run once more because Halfway had mistaken a file of its own
 for a change by the server. Both runs are in `study/`; every tool in the table above was then replayed five times.
 
+### Power cuts
+
+A killed process leaves everything it wrote in the system's cache. A power cut, or a crash of the whole machine, also
+loses what was never flushed. So I ran the study's tools again with `--power`: 155 tools on 44 servers, in 423 states
+that only a power cut leaves behind.
+
+| | tools | servers |
+|---|---|---|
+| lost older data in a power cut | 40 | 15 |
+| of these, lost nothing when killed | 30 | 12 |
+| **of these, lost records or notes of the user**, after checking by hand | **14** | **7** |
+
+The other 16 lost only a counter, a search index, the server's own state or files it generates from a database.
+
+I then ran those 14 tools without Halfway: the real server, in a virtual machine, until it had replied, and then I cut the
+power. On XFS the file was empty **in all 14 cases**. On ext4 with default settings it was intact in all 14.
+Most of these servers save by writing a new file and renaming it, and two say in a comment that this makes it safe.
+
+I ran everything twice, because the first run took any message of the server for its reply. Both runs flagged the same 40
+tools. The 7 servers are not named, here or in the data, until their maintainers have been told.
+
+**On which machines?** That depends on the file system. The model assumes what POSIX allows: names reach the disk first,
+and data only when it is flushed. I checked that with real power cuts in a virtual machine (Linux 6.12), five
+for each cell, always with the same outcome. Each file held `old`; `new` was then written without an error:
+
+| | written to a new file, renamed over the old one | the same, but flushed first | a new file | emptied and rewritten |
+|---|---|---|---|---|
+| XFS | **empty** | new | **empty** | new |
+| ext4 | new | new | **empty** | new |
+| ext4, `noauto_da_alloc` | **empty** | new | **empty** | **empty** |
+| Btrfs | old | new | absent | old |
+
+Another program flushed a file of its own just before the cut, as happens all the time. When nothing did and the power
+went after 8 seconds, XFS and Btrfs more often still had the old state. Everything is in `powertest/`.
+
+So replacing a file by a rename without a flush kept its content on ext4 and Btrfs, which most Linux desktops use, and lost
+it on XFS, the default of Red Hat Enterprise Linux. A file that did not exist before can come back empty on ext4 as well. Halfway reports both cases. I tested neither macOS nor Windows.
+
+**The fix** is one line, `fsync` on the new file before the rename. A database such as SQLite already does it.
+
 ### How the servers were chosen
 
 Sixteen search terms, fixed in advance, matched 1,399 servers in the official MCP registry. Of these, 290 were npm
@@ -190,7 +249,9 @@ descriptions, at most two per publisher, before testing any of them. 42 of the 5
 
 - It is **not** an estimate for all MCP servers: the sample is small, npm only, and leans towards note and memory tools.
 - Each tool was tried with one or two inputs. Other inputs may behave differently.
-- The process is killed, not the machine. Losing power can do more damage, because unsaved disk buffers go too.
+- Without `--power` the process is killed, not the machine.
+- With it, names are taken to reach the disk at once and in order. In reality a rename that was not followed by a flush of
+  its folder can be undone as well, so "nothing forgotten" is too kind. Data that is only partly written is not tried.
 - Many of these windows last well under a millisecond. Halfway shows what can happen, not how often.
 - Changes made through memory-mapped files or `io_uring` are not seen as crash points.
 - Only local files are compared. Effects on remote services are not seen.
@@ -207,13 +268,18 @@ descriptions, at most two per publisher, before testing any of them. 42 of the 5
 4. Restart the server, repeat the call and compare, also with undisturbed runs that start the server as often. If the retry is refused, make the files an hour older and try
    once more, to tell a lock that expires from one that never does.
 
+With `--power`, step 2 also records the data of every write. A small model replays it and keeps track of what has been
+flushed. If the model does not end with exactly the files that are really there, the answer is "cannot tell". Otherwise the
+server is restarted on each state that a power cut could have left, and judged in the same way. If older data was lost on
+any file system, the exit code is 1.
+
 ## Tests
 
 ```sh
 sh test.sh
 ```
 
-The suite runs Halfway on a server with 22 tools whose correct verdicts are known in advance. They include cases that
+The suite runs Halfway on a server with 24 tools whose correct verdicts are known in advance. They include cases that
 Halfway itself once got wrong: a kill that missed its target, a fault hidden in a second thread, a server that stores its
 data elsewhere, and one that tidies up whenever it starts.
 
@@ -233,7 +299,12 @@ docker build -t halfway-study --build-arg LIST=study/install.txt -f pilot/Docker
 IMAGE=halfway-study sh run.sh python pilot/list.py > commands.jsonl
 IMAGE=halfway-study MEM=4g sh run.sh python -m study.run commands.jsonl --jobs 6 > results.jsonl
 python study/report.py study/results.jsonl study/checked.json
+IMAGE=halfway-study MEM=4g sh run.sh python -m study.run commands.jsonl --power --jobs 6 > power.jsonl
+python study/report_power.py study/power.jsonl study/checked_power.json
 ```
+
+The power cuts in the virtual machine need neither special hardware nor extra rights; see the top of `powertest/run.py`
+and `powertest/server.py`.
 
 Package versions are pinned in `pilot/install.txt` and `study/install.txt`, but not the versions of their own dependencies.
 

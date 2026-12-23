@@ -71,17 +71,19 @@ def build(where, extra):
     subprocess.run(f"cd {root} && find . | cpio -o -H newc --quiet > {where}/initrd", shell=True, check=True)
 
 
-def boot(where, disk, kind, options, mode, wait):
+def boot(where, disk, kind, options, mode, wait, more=()):
     """Runs the machine until it is ready and `wait` seconds longer, then cuts its power. Returns what it printed."""
     vm = subprocess.Popen(
         ["qemu-system-x86_64", "-accel", "tcg", "-m", "384", "-nographic", "-no-reboot", "-net", "none",
          "-kernel", f"/boot/vmlinuz-{KERNEL}", "-initrd", f"{where}/initrd",
          "-append", f"console=ttyS0 quiet panic=1 t={kind}|{options}|{mode}",
-         "-drive", f"file={disk},format=raw,if=virtio"],
+         "-drive", f"file={disk},format=raw,if=virtio", *more],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     said = []
     for line in vm.stdout:
         said.append(line.strip())
+        if os.environ.get("SHOW"):
+            print(line.rstrip(), file=sys.stderr, flush=True)
         if line.strip().endswith("READY"):
             time.sleep(wait)
             break

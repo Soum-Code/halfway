@@ -73,7 +73,7 @@ def study(server, workers, only="", replay=None, power=False):
                 try:
                     r = e.run(workers, [] if power else [replay[name]] * 5 if replay else None)
                     if power and e.clean:
-                        r = {k: r[k] for k in ("changes_state", "points")} | {"setup": case.get("setup"), "power": e.power(workers)}
+                        r = {k: r[k] for k in ("changes_state", "points")} | {"power": e.power(workers)}
                 except Exception as err:  # one bad tool must not hide the others
                     r = {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
                 finally:

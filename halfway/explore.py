@@ -163,19 +163,22 @@ class Explorer:
         try:
             t = Tracer(s, root, f"{root}.log", record=power.CALLS)
             disk = power.Disk(root, s.pids())
-            self.invoke(s, self.case, root)
+            reply = self.invoke(s, self.case, root)
             t.settle()
         finally:
             s.kill()
-        return root, disk, t.stop(), t.reply_pipe
+        lines = t.stop()
+        if reply.get("isError"):
+            raise power.Unclear(f"the recorded call failed: {str(reply)[:300]}")
+        return root, disk, lines, t.reply_pipe
 
     def power(self, workers=4):
         """What power cuts do that kills cannot. To be called after run(), which finds out what is normal."""
-        root, disk, lines, pipe = self.record()
         try:
+            root, disk, lines, pipe = self.record()
             found = {ext4: power.leftovers(copying.deepcopy(disk), lines, pipe, ext4) for ext4 in (False, True)}
-        except (power.Unclear, OSError) as err:
-            return {"verdict": UNKNOWN, "why": str(err)}
+        except Exception as err:  # such as a line of the log in a form not seen before
+            return {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
         states = {**found[True][0], **found[False][0]}
         chosen = [list(states)[i] for i in sample(len(states), self.max_points)]
 
@@ -188,8 +191,8 @@ class Explorer:
             step, before, after = states[state]
             to = restored(state)
             call, _, target = step.partition(" ")
-            hit = {"after": f"{call} {mask(clean_text(target, root), self.known)}".strip(), "after_reply": after, "ext4": state in found[True][0],
-                   **self.recover(to, self.clean)}
+            hit = {"after": f"{call} {mask(clean_text(target, root), self.known)}".strip(), "after_reply": after,
+                   "ext4": state in found[True][0], **self.recover(to, self.clean)}
             shutil.rmtree(to, ignore_errors=True)
             if hit["verdict"] == DUPLICATED and not before:
                 hit["verdict"] = SAFE  # the call was already answered, so nobody repeats it because of this

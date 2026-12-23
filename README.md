@@ -168,10 +168,10 @@ withheld here and in the data until their maintainers have been told.
 It found no input for one, a call without effect for another, and saw only leftover files for two. The input finder was
 improved while looking at the pilot's tools, so expect it to do worse on others.
 
-**It was run twice.** The rules in `study/run.py` were published before the first full run. That run found 7 of the 16, and an
-independent review then showed two ways to get a wrong verdict. I fixed those, improved the input finder and ran
+**It was run twice.** The rules in `study/run.py` were published before the first full run. That run found 7 of the 16, and a
+review by a separate AI agent then showed two ways to get a wrong verdict. I fixed those, improved the input finder and ran
 everything again under the same rules. Five servers were run once more because Halfway had mistaken a file of its own
-for a change by the server. Both runs are in `study/`; every flagged tool was then replayed five times.
+for a change by the server. Both runs are in `study/`; every tool in the table above was then replayed five times.
 
 ### How the servers were chosen
 
@@ -230,8 +230,9 @@ python study/report.py study/results.jsonl study/checked.json
 
 Package versions are pinned in `pilot/install.txt` and `study/install.txt`, but not the versions of their own dependencies.
 
-I repeated the whole pilot once on a freshly built image: 76 of 78 verdicts were the same, including all 16 failures in
-the table. The other two moved between "cannot tell" and "safe" or "blocked".
+I repeated the whole pilot twice: once on a freshly built image (76 of 78 verdicts the same) and once after the changes
+that followed the review (72 of 78). All 16 failures in the table came out the same both times. Most of the others moved
+to or from "cannot tell".
 
 ## Related work
 

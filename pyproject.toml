@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halfway"
+version = "0.2.0"
+description = "Crashes MCP servers halfway through a tool call, or cuts the power, retries, and checks what happened to the data"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = ["Operating System :: POSIX :: Linux", "Topic :: Software Development :: Testing"]
+
+[project.urls]
+Source = "https://github.com/Soum-Code/halfway"
+
+[project.scripts]
+halfway = "halfway.__main__:main"
+
+[tool.setuptools]
+packages = ["halfway"]

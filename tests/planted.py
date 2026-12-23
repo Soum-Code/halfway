@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -95,6 +96,8 @@ def many_ways(id: str) -> str:
     with open("ways/three", "a") as f:
         f.write("end")
     os.symlink("a/one", "ways/link")
+    with tempfile.TemporaryFile(dir="ways") as f:
+        f.write(b"nameless")
     os.rename("ways/a", "ways/b")
     subprocess.run(["sh", "-c", "echo x >> ways/b/one; echo y > ways/four; mv ways/four ways/five"], check=True)
     POOL.submit(pathlib.Path("ways/six").write_text, id).result()

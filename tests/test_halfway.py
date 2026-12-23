@@ -52,6 +52,15 @@ def test_power_cut_model_follows_every_way_to_write(tmp_path):
     assert not p["why"] and p["states"] > 5, p
 
 
+def test_only_the_last_message_is_the_reply(tmp_path):
+    (tmp_path / "a").write_text("old")
+    disk = power.Disk(str(tmp_path), [])
+    disk.tables[7] = {}
+    say = '7 write(1<pipe:[9]>, "x", 1) = 1'
+    log = [say, f'7 openat(AT_FDCWD</>, "{tmp_path}/a", O_WRONLY|O_TRUNC) = 3<{tmp_path}/a>', say]
+    assert [replied for _, replied in power.replay(disk, log, "pipe:[9]")] == [False, False, True]
+
+
 def test_power_cut_model_admits_what_it_missed(tmp_path):
     (tmp_path / "a").write_text("changed behind its back")
     disk = power.Disk(str(tmp_path), [])

@@ -116,7 +116,8 @@ def replay(disk, lines, reply_pipe, ext4=False):
             disk.tables[pid] = table(parent) if thread else dict(table(parent))
         return disk.tables[pid]
 
-    replied = False
+    # A server may send other messages first, such as log lines. The last one is the reply.
+    waiting = sum(name.startswith("write") and f"<{reply_pipe}>" in args[:99] for _, name, args, _, _ in calls)
     for pid, name, args, result, rest in calls:
         result = int(result)
         if result < 0 or name in ("clone", "clone3", "fork", "vfork"):
@@ -130,6 +131,9 @@ def replay(disk, lines, reply_pipe, ext4=False):
             path = text((re.match(r"<(.*)>", rest) or ["", ""])[1]).decode(errors="surrogateescape")
             tail = STRING.sub("", args)
             fds.pop(result, None)
+            if "O_TMPFILE" in tail:  # it has no name, so nothing of it is left after a crash
+                fds[result] = Open(File())
+                continue
             if not path.startswith(disk.root + "/") or path in disk.folders:
                 continue
             if path not in files:
@@ -154,7 +158,7 @@ def replay(disk, lines, reply_pipe, ext4=False):
             continue
         elif name in ("write", "writev", "pwrite64", "pwritev", "pwritev2"):
             if where == reply_pipe:
-                replied = True
+                waiting -= 1
             elif not fh:
                 if inside:
                     raise Unclear(f"write to an unknown file {where}")
@@ -219,7 +223,7 @@ def replay(disk, lines, reply_pipe, ext4=False):
             continue
         yield " ".join([name, os.path.relpath(where, disk.root) if inside else
                         " -> ".join(os.path.basename(s) for s, _ in STRING.findall(args)[:2])
-                        if name[:2] in ("op", "cr", "re", "un", "li", "rm", "mk", "sy") else ""]).strip(), replied
+                        if name[:2] in ("op", "cr", "re", "un", "li", "rm", "mk", "sy") else ""]).strip(), not waiting
 
 
 def _change_names(disk, name, args, paths, ext4):

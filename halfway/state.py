@@ -16,7 +16,7 @@ NOISE = [
 ]
 DATABASE = "SQLite database\n"
 WORD = re.compile(r"\w+")
-RANDOM = re.compile(r"\w*\d\w*|\w{16,}")  # words that may well be IDs
+RANDOM = re.compile(r"\w*\d\w*|[0-9a-f]{6,}|\w{16,}")  # words that may well be IDs
 
 
 def clean(text, root):
@@ -84,7 +84,7 @@ def _ordered(value):
     if not isinstance(value, dict):
         return value
     items = [(k, _ordered(v)) for k, v in value.items()]
-    shape = lambda item: RANDOM.sub("#", json.dumps(item))
+    shape = lambda item: RANDOM.sub("#", clean(json.dumps(item), "\0"))
     return dict(sorted(items, key=lambda item: (shape((item[0], "")), shape(item))))
 
 

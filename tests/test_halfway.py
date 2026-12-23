@@ -96,12 +96,14 @@ def test_noise_is_masked_but_data_is_not():
     assert clean("/r at 2026-12-22T10:00:00Z n=10", "/r") == "<root> at <time> n=10"
 
 
-def test_order_does_not_depend_on_random_ids(tmp_path):
+@pytest.mark.parametrize("a, b", [
+    ("a1", "b2"), ("1b4e28ba-abcd-11d2-883f-0016d3cca427", "1b4e28ba-1234-11d2-883f-0016d3cca427")])
+def test_order_does_not_depend_on_random_ids(a, b, tmp_path):
     seen = []
-    for ids in ("a1", "b2"), ("b2", "a1"):
+    for ids in (a, b), (b, a):
         (tmp_path / "work").mkdir(exist_ok=True)
         (tmp_path / "work/n.json").write_text(json.dumps(dict(zip(ids, ("tea", "milk")))))
-        seen.append([mask(body, {"tea", "milk"}) for _, body in snapshot(str(tmp_path))])
+        seen.append([mask(body, {"tea", "milk", "uuid"}) for _, body in snapshot(str(tmp_path))])
     assert seen[0] == seen[1]
 
 

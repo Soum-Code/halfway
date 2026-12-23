@@ -33,6 +33,9 @@ sh run.sh python -m halfway examples/planted.json
 SAFE         planted/atomic_order  (declared safe to repeat; 4/4 points; 2.0s)
 TORN         planted/two_file_order  (declared safe to repeat; 7/7 points; 2.1s)
     killed before: openat stock.json.new   replay with: --tool two_file_order --point 3
+    --- ran once
+    +++ after crash and retry
+    @@ -9 +8,0 @@
     -work/stock.json: 9
 ```
 

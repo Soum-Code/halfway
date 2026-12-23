@@ -111,7 +111,7 @@ class Explorer:
     def steps(self, events):
         return [(e.syscall, mask(e.target, self.known)) for e in events]
 
-    def crash(self, events, k, once, clean, attempts=15):
+    def crash(self, events, k, clean, attempts=15):
         """Kills at event k. Tries again if the kill missed or threads ran in another order."""
         aim = events[k]
         for _ in range(attempts):
@@ -140,7 +140,8 @@ class Explorer:
         out["verdict"] = verdict
         if verdict != SAFE:
             lost = self.kept - content(after or broken)
-            out |= {"why": why, "diff": diff(once, after or broken), "lost": sorted(lost)[:20]}
+            closest = min((diff(once, after or broken) for once, _, _ in clean), key=len)
+            out |= {"why": why, "diff": closest, "lost": sorted(lost)[:20]}
         shutil.rmtree(root, ignore_errors=True)
         return out
 
@@ -189,7 +190,7 @@ class Explorer:
         chosen = only if only is not None else [
             reachable[i] for i in sample(len(reachable), self.max_points)]
         with ThreadPoolExecutor(workers) as pool:
-            hits = list(pool.map(lambda k: self.crash(events, k, once, clean), chosen))
+            hits = list(pool.map(lambda k: self.crash(events, k, clean), chosen))
         judged = [h for h in hits if h["verdict"] != UNKNOWN]
         verdict = next((v for v in WORST_FIRST if any(h["verdict"] == v for h in judged)), UNKNOWN)
         why = {}

@@ -84,6 +84,7 @@ def test_forgetting_old_starts_is_not_data_loss(tmp_path):
     r = Explorer(SPEC, {"tool": "append_log", "args": {"id": "A1"}, "setup": [
         {"tool": "append_log", "args": {"id": "A0"}}]}, tmp_path).run()
     assert r["verdict"] == "duplicated" and not r["lost_old_data"], r
+    assert not any("starts.json" in line for c in r["crashes"] for line in c.get("diff", [])), r
 
 
 def test_changes_outside_the_folder_are_noticed():

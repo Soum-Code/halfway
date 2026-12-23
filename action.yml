@@ -16,8 +16,8 @@ runs:
         sudo setcap cap_sys_ptrace+ep "$(command -v strace)"
     - shell: bash
       env:
-        PYTHONPATH: ${{ github.action_path }}
+        HALFWAY: ${{ github.action_path }}
         COMMAND: ${{ inputs.command }}
         OPTIONS: ${{ inputs.options }}
       # Unquoted on purpose: both are lists of words.
-      run: python3 -m halfway $OPTIONS -- $COMMAND
+      run: PYTHONPATH="$HALFWAY${PYTHONPATH:+:$PYTHONPATH}" python3 -m halfway --yes $OPTIONS -- $COMMAND

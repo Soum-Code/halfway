@@ -70,10 +70,12 @@ class Explorer:
         copy(self.base, root)
         return root
 
-    def complete(self, times=1, root=None):
+    def complete(self, times=1, root=None, starts=1):
         """Calls the tool normally; returns (all calls worked, raw final state)."""
         root = root or self.fresh()
         ok = True
+        for _ in range(starts - 1):
+            self.open(root).close()
         s = self.open(root)
         try:
             for _ in range(times):
@@ -94,7 +96,10 @@ class Explorer:
                 reply = None
         finally:
             s.kill()
-        return root, t.finish(), reply
+        events = t.finish()
+        if t.outside:
+            raise ValueError(f"it changes files outside the test folder, which are not checked: {', '.join(t.outside[:3])}")
+        return root, events, reply
 
     def points(self):
         _, events, reply = self.traced()
@@ -106,7 +111,7 @@ class Explorer:
     def steps(self, events):
         return [(e.syscall, mask(e.target, self.known)) for e in events]
 
-    def crash(self, events, k, once, twice, repeat_ok, attempts=15):
+    def crash(self, events, k, once, clean, attempts=15):
         """Kills at event k. Tries again if the kill missed or threads ran in another order."""
         aim = events[k]
         for _ in range(attempts):
@@ -120,14 +125,15 @@ class Explorer:
                     break
                 # Unrelated calls shift the count from run to run: aim at the new one.
                 aim = aim._replace(nth=seen[len(wanted) - 1].nth)
+            shutil.rmtree(root, ignore_errors=True)
         else:
             return {"point": k, "verdict": UNKNOWN, "why": "could not hit this point reliably"}
         out = {"point": k, "at": " ".join(self.steps(events)[k])}
         broken = self.view(snapshot(root))
-        verdict, after, why = self.retry(root, once, twice, repeat_ok)
+        verdict, after, why = self.retry(root, clean)
         if verdict == STUCK:  # is it for good, or only until a leftover lock expires?
             age(root)
-            later, state, _ = self.retry(root, once, twice, repeat_ok)
+            later, state, _ = self.retry(root, clean)
             if later != STUCK:
                 verdict = BLOCKED if later in PROMISE_KEPT else later
                 after, why = state, f"refused at first ({why}), accepted after an hour"
@@ -135,22 +141,34 @@ class Explorer:
         if verdict != SAFE:
             lost = self.kept - content(after or broken)
             out |= {"why": why, "diff": diff(once, after or broken), "lost": sorted(lost)[:20]}
+        shutil.rmtree(root, ignore_errors=True)
         return out
 
-    def retry(self, root, once, twice, repeat_ok):
+    def restarted(self, starts):
+        """What one call and two calls lead to, without a crash, if the server is started several times."""
+        _, once = self.complete(starts=starts)
+        root = self.fresh()
+        self.complete(root=root)
+        ok, twice = self.complete(root=root, starts=starts - 1)
+        return self.view(once), self.view(twice), ok
+
+    def retry(self, root, clean):
         try:
             ok, after = self.complete(root=root)
         except Died as e:
             return STUCK, None, str(e)
         after = self.view(after)
-        return judge(ok, after, once, twice, repeat_ok), after, "" if ok else "the retry returned an error"
+        return judge(ok, after, clean), after, "" if ok else "the retry returned an error"
 
     def run(self, workers=4, only=None):
         self.prepare()
         clean = [self.complete() for _ in range(3)]
         if not all(ok for ok, _ in clean):
             return {"verdict": UNKNOWN, "why": "the call fails even without a crash"}
-        traces = [self.points() for _ in range(2)]
+        try:
+            traces = [self.points() for _ in range(2)]
+        except ValueError as err:
+            return {"verdict": UNKNOWN, "why": str(err)}
         self.known = set.intersection(
             *(words(part for item in state for part in item) for _, state in clean)
         ) | set.intersection(*(words(e.target for e in events) for events in traces))
@@ -161,13 +179,17 @@ class Explorer:
                     "diff": diff(once, next(s for _, s in clean if s != once))}
         twice_ok, twice = self.complete(times=2)
         twice = self.view(twice)
-        # older data that neither one call nor two would touch, so it must survive a crash as well
-        self.kept = content(start) & content(once) & content(twice)
+        # A retry also means a second start, and a third if it had to wait. A start may change things by itself.
+        clean = [(once, twice, twice_ok), self.restarted(2), self.restarted(3)]
+        # older data that neither calls nor restarts would touch, so it must survive a crash as well
+        self.kept = content(start)
+        for one, two, _ in clean:
+            self.kept &= content(one) & content(two)
         reachable = [k for k, e in enumerate(events) if e.reachable]
         chosen = only if only is not None else [
             reachable[i] for i in sample(len(reachable), self.max_points)]
         with ThreadPoolExecutor(workers) as pool:
-            hits = list(pool.map(lambda k: self.crash(events, k, once, twice, twice_ok), chosen))
+            hits = list(pool.map(lambda k: self.crash(events, k, once, clean), chosen))
         judged = [h for h in hits if h["verdict"] != UNKNOWN]
         verdict = next((v for v in WORST_FIRST if any(h["verdict"] == v for h in judged)), UNKNOWN)
         why = {}
@@ -213,19 +235,19 @@ def content(view):
                    if re.search(r"\w", line.replace("<id>", "")))
 
 
-def judge(ok, after, once, twice, repeat_ok):
-    """repeat_ok: whether calling twice works without a crash. If it does not, an
-    error after the crash may only mean "already done", so the state decides."""
-    if not ok and repeat_ok:
+def judge(ok, after, clean):
+    """`clean` lists what undisturbed runs lead to: (state after one call, after two, whether two calls work).
+    If calling twice fails anyway, an error after the crash may only mean "already done", so the state decides."""
+    if not ok and clean[0][2]:
         return STUCK
-    if after == once:
+    if any(after == once for once, _, _ in clean):
         return SAFE
-    extra = list(after)
-    if after != twice and all(item in extra and not extra.remove(item) for item in once):
+    twice = any(after == state for _, state, _ in clean)
+    if not twice and any(not Counter(once) - Counter(after) for once, _, _ in clean):
         return LITTER  # everything is right, plus leftover files
     if not ok:
         return STUCK
-    return DUPLICATED if after == twice else TORN
+    return DUPLICATED if twice else TORN
 
 
 def age(root, seconds=3600):

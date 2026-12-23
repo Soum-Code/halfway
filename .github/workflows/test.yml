@@ -15,11 +15,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: ./
         with:
-          command: python3 tests/planted.py
+          path: action  # so that nothing is found just because this is the current folder
+      - uses: ./action
+        with:
+          command: python3 action/tests/planted.py
           options: --tool atomic_order
-      - uses: ./
+      - uses: ./action
         id: bad
         continue-on-error: true
         with:

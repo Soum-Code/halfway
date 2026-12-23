@@ -4,6 +4,7 @@ import os
 import queue
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 
@@ -14,7 +15,7 @@ class Died(Exception):
 
 class Session:
     def __init__(self, cmd, root, env=None, timeout=20):
-        self.timeout = timeout
+        self.root, self.timeout = root, timeout
         self.next_id = 0
         self.inbox = queue.Queue()
         # HOME, TMPDIR and the working directory all live under root, so every
@@ -28,17 +29,22 @@ class Session:
             "HOME": f"{root}/home", "TMPDIR": f"{root}/tmp",
             **{k: fill(v, root) for k, v in (env or {}).items()},
         }
+        self.errors = tempfile.TemporaryFile()  # to explain a server that does not start
         self.proc = subprocess.Popen(
             fill(cmd, root), cwd=f"{root}/work", env=full_env, start_new_session=True,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.errors)
         threading.Thread(target=self._read, daemon=True).start()
         try:
             self.request("initialize", {
-                "protocolVersion": "2025-06-18", "capabilities": {},
+                "protocolVersion": "2025-06-18", "capabilities": {"roots": {}},
                 "clientInfo": {"name": "halfway", "version": "0.1"}})
             self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
-        except BaseException:
+        except BaseException as err:
             self.kill()
+            if isinstance(err, Died):
+                self.errors.seek(0)
+                said = self.errors.read().decode(errors="replace").strip()[-600:]
+                raise Died(f"{err}; its last words: {said}" if said else str(err)) from err
             raise
 
     def _read(self):
@@ -72,8 +78,10 @@ class Session:
             if msg is None:
                 raise Died("server exited")
             if "method" in msg and "id" in msg:  # the server is asking us something
-                self._send({"jsonrpc": "2.0", "id": msg["id"],
-                            "error": {"code": -32601, "message": "not supported"}})
+                answer = {"error": {"code": -32601, "message": "not supported"}}
+                if msg["method"] == "roots/list":  # which folders it may work in
+                    answer = {"result": {"roots": [{"uri": f"file://{self.root}/work", "name": "work"}]}}
+                self._send({"jsonrpc": "2.0", "id": msg["id"], **answer})
             elif msg.get("id") == self.next_id:
                 if "error" in msg:
                     return {"isError": True, "error": msg["error"]}

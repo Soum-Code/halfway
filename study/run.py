@@ -2,7 +2,10 @@
 
     python -m study.run COMMANDS.jsonl [--only SLUG[/TOOL]] [--shard I/N] [--replay RESULTS.jsonl]
 
-These rules were fixed, and committed, before the first result:
+These rules were committed (2188ab4) before the first full run. Until then, only three servers with known faults had
+been used to try the input finder: filesystem-mcp, project-knowledge-mcp and tan-memory. The first run reached too few
+tools and a review found two ways to get a verdict wrong, so the tool was improved and the study run again.
+study/first_run.jsonl holds the first results. The rules did not change:
 - all 290 packages in study/install.txt are tried. None was chosen, and none is dropped for its result;
 - a tool is crash-tested if a generated input works and changes something on disk;
 - at most 10 such tools per server: those declared safe to repeat first, then those that change the most lines;
@@ -24,6 +27,12 @@ from halfway.inputs import discover
 TOOLS, POINTS = 10, 40
 
 
+def memory_kills():
+    """How often the system killed something here for lack of memory. A result during which this grows is suspect."""
+    with open("/sys/fs/cgroup/memory.events") as f:
+        return int(dict(line.split() for line in f)["oom_kill"])
+
+
 def promised(tool):
     hints = tool.get("annotations") or {}
     return bool(hints.get("idempotentHint") or hints.get("readOnlyHint"))
@@ -33,10 +42,12 @@ def study(server, workers, only="", replay=None):
     """Yields one result per tool. `replay` maps a tool to the crash point to repeat five times."""
     spec = {"name": server["slug"], "cmd": server["cmd"]}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+        kills = memory_kills()
         tools, cases, _ = discover(spec, scratch)
+        kills = memory_kills() - kills
         found = {t["name"]: c for t, c in zip(tools, cases)}
-        order = lambda t: (not promised(t), -(found[t["name"]] or {}).get("changes", 0), t["name"])
-        ready = sorted((t for t in tools if (found[t["name"]] or {}).get("changes")), key=order)
+        order = lambda t: (not promised(t), -found[t["name"]].get("changes", 0), t["name"])
+        ready = sorted((t for t in tools if found[t["name"]].get("changes")), key=order)
         chosen = {t["name"] for t in ready[:TOOLS]}
         for tool in sorted(tools, key=order):
             name = tool["name"]
@@ -44,22 +55,23 @@ def study(server, workers, only="", replay=None):
                 continue
             case, began = found[name], time.monotonic()
             row = {"server": server["slug"], "tool": name, "hints": tool.get("annotations") or {},
-                   "promised_safe": promised(tool), "args": case and case["args"]}
-            if not case:
-                yield {**row, "status": "no input found"}
+                   "promised_safe": promised(tool), "args": case.get("args")}
+            if "args" not in case:
+                yield {**row, "status": "no input found", "why": case["why"], "memory_kills": kills}
             elif not case["changes"] and replay is None:
                 yield {**row, "status": "changes nothing"}
             elif name not in chosen and not only and replay is None:
                 yield {**row, "status": "over the limit"}
             else:
-                e = Explorer(spec, case, scratch, POINTS)
+                e, kills = Explorer(spec, case, scratch, POINTS), memory_kills()
                 try:
                     r = e.run(workers, [replay[name]] * 5 if replay else None)
                 except Exception as err:  # one bad tool must not hide the others
                     r = {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
                 finally:
                     e.cleanup()
-                yield {**row, "status": "tested", "seconds": round(time.monotonic() - began, 1), **r}
+                yield {**row, "status": "tested", "seconds": round(time.monotonic() - began, 1),
+                       "memory_kills": memory_kills() - kills, **r}
 
 
 def main():

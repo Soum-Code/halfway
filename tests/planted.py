@@ -225,6 +225,20 @@ def random_row_order(id: str) -> str:
     return "ok"
 
 
+@tool("cannot tell")
+def writes_elsewhere(id: str) -> str:
+    """Broken, but in a folder that Halfway does not look at."""
+    pathlib.Path("/tmp/elsewhere.json").write_text(id)
+    return "ok"
+
+
+@tool("safe")
+def keeps_recent_starts(id: str) -> str:
+    """The server itself forgets the oldest start, see serve(). That is not lost data."""
+    save("recent.json", id)
+    return "ok"
+
+
 @tool("safe")
 def random_order_number(id: str) -> str:
     """The order number is random, but there is only ever one of them."""
@@ -240,6 +254,7 @@ def schema(fn):
 def serve():
     """Speaks just enough MCP by hand, because importing the SDK takes seconds.
     Like the SDK, it moves its replies off descriptor 1."""
+    save("starts.json", (load("starts.json", ["start x", "start y", "start z"]) + ["start " + secrets.token_hex(4)])[-3:])
     POOL.submit(int).result()  # so that the thread exists before the first call
     out = os.fdopen(os.dup(1), "w")
     os.dup2(2, 1)

@@ -1,16 +1,17 @@
 import json
+import pathlib
 import sys
 
 import pytest
 
 from halfway.__main__ import main
-from halfway.inputs import Seen, make
+from halfway.inputs import Seen, make, repair, variants
 from halfway.session import refused
 
 
 def test_finds_inputs_and_the_loss_of_older_data(tmp_path, capsys):
     out = tmp_path / "out.jsonl"
-    assert main(["-o", str(out), "--", sys.executable, "-m", "tests.notes"]) == 1
+    assert main(["--yes", "-o", str(out), "--", sys.executable, "-m", "tests.notes"]) == 1
     rows = {r["tool"]: r for r in map(json.loads, out.read_text().splitlines())}
     assert rows["edit_note"]["verdict"] == "torn"
     assert rows["edit_note"]["lost_old_data"]
@@ -63,5 +64,29 @@ def test_ids_are_taken_from_replies():
 
 
 def test_a_relative_path_in_the_command_works(monkeypatch):
-    monkeypatch.chdir("/app")
-    assert main(["--tool", "atomic_order", "--", sys.executable, "tests/planted.py"]) == 0
+    monkeypatch.chdir(pathlib.Path(__file__).parent.parent)
+    assert main(["--yes", "--tool", "atomic_order", "--", sys.executable, "tests/planted.py"]) == 0
+
+
+def test_a_complaint_says_how_to_repair_the_input():
+    schema = {"required": ["type"], "properties": {"type": {"const": "fact"}, "topic": {}, "neuron_id": {}}}
+    fixed = repair({"type": "fact"}, "Pass `topic` or `neuron_id`", schema, None, "t")
+    assert fixed == {"type": "fact", "topic": "t text about tea"}
+    assert repair({"type": "fact", "neuron_id": "t"}, "no neuron_id t", schema, None, "t") == {"type": "fact"}
+    assert repair({"path": "{work}/t.txt"}, "path not found", {}, None, "t") == {"path": "t.txt"}
+    assert repair({"type": "fact"}, "database is broken", schema, None, "t") is None
+
+
+def test_every_action_is_tried():
+    tool = {"name": "x", "inputSchema": {"properties": {"action": {"enum": ["get", "set"]}}, "required": ["action"]}}
+    assert {v["action"] for v in variants(tool, Seen(), "t")} == {"get", "set"}
+
+
+def test_nothing_is_called_without_consent(capsys):
+    assert main(["--", sys.executable, "tests/planted.py"]) == 2
+    assert "--yes" in capsys.readouterr().err
+
+
+def test_a_server_that_does_not_start_says_why(capsys):
+    assert main(["--yes", "--", sys.executable, "-c", "raise SystemExit('KEY is not set')"]) == 2
+    assert "KEY is not set" in capsys.readouterr().err

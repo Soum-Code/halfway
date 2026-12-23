@@ -1,6 +1,7 @@
 """Watches, and optionally kills, a running server at a chosen system call."""
 import os
 import re
+import shutil
 import subprocess
 import time
 from collections import Counter
@@ -26,6 +27,21 @@ class Event(NamedTuple):
     @property
     def reachable(self):
         return self.first or self.thread is not None
+
+
+def check():
+    """Why strace cannot be used here, or None. To be asked before any tool is called."""
+    if not shutil.which("strace"):
+        return "strace is not installed"
+    with subprocess.Popen(["sleep", "9"]) as other:
+        try:
+            with subprocess.Popen(["strace", "-o", "/dev/null", "-p", str(other.pid)],
+                                  stderr=subprocess.PIPE, text=True) as strace:
+                line = strace.stderr.readline()
+                strace.kill()
+        finally:
+            other.kill()
+    return None if "attached" in line else f"strace may not watch other processes ({line.strip()})"
 
 
 class Tracer:
@@ -74,7 +90,28 @@ class Tracer:
             self.proc.wait()
         self.proc.stderr.close()
         with open(self.log, errors="replace") as f:
-            return parse((self.alone + line for line in f), self.root, self.reply_pipe, self.threads)
+            lines = [self.alone + line for line in f]
+        self.outside = outside(lines, self.root)
+        return parse(lines, self.root, self.reply_pipe, self.threads)
+
+
+def outside(lines, root):
+    """Files elsewhere that the server changed. Nothing about them is compared, so no verdict would hold."""
+    found = set()
+    for line in lines:
+        m = LINE.match(line)
+        if not m or " = -1 " in line:
+            continue
+        name, args = m[2], m[3]
+        if name in FD_CALLS:
+            paths = re.findall(r"^\d+<(/[^>]*)>", args)
+        elif name in ("open", "openat") and not re.search(r"O_(WRONLY|RDWR|CREAT|TRUNC)", args):
+            continue
+        else:  # a relative name belongs to the folder shown before it
+            folder = re.match(r"(?:AT_FDCWD|\d+)<(.*?)>", args)
+            paths = [os.path.join(folder[1] if folder else root, p) for p in re.findall(r'"([^"]*)"', args)]
+        found |= {p for p in map(os.path.normpath, paths) if not p.startswith((root + "/", "/dev/", "/proc/"))}
+    return sorted(found)
 
 
 def parse(lines, root, reply_pipe, threads=()):

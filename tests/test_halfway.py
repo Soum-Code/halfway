@@ -7,7 +7,7 @@ import pytest
 from halfway.__main__ import main
 from halfway.explore import Explorer, judge, sample
 from halfway.state import clean, mask, snapshot
-from halfway.trace import parse
+from halfway.trace import outside, parse
 from tests.planted import EXPECTED
 
 SPEC = {"name": "planted", "cmd": [sys.executable, "/app/tests/planted.py"]}
@@ -80,15 +80,31 @@ def test_partial_evidence_never_passes(name, tmp_path, monkeypatch):
     assert r["verdict"] == "cannot tell"
 
 
+def test_forgetting_old_starts_is_not_data_loss(tmp_path):
+    r = Explorer(SPEC, {"tool": "append_log", "args": {"id": "A1"}, "setup": [
+        {"tool": "append_log", "args": {"id": "A0"}}]}, tmp_path).run()
+    assert r["verdict"] == "duplicated" and not r["lost_old_data"], r
+
+
+def test_changes_outside_the_folder_are_noticed():
+    log = ['7 openat(AT_FDCWD</r/work>, "a", O_WRONLY|O_CREAT, 0666) = 4</r/work/a>',
+           '7 write(4</srv/x/db.json>, ""..., 5) = 5', '7 unlink("/r/work/a") = 0',
+           '7 openat(AT_FDCWD</srv/y>, "log", O_WRONLY) = 5', '7 rename("/etc/a", "/etc/b") = -1 EACCES',
+           '7 write(2</dev/null>, ""..., 5) = 5', '7 openat(AT_FDCWD</srv>, "z", O_RDONLY) = 5']
+    assert outside(log, "/r") == ["/srv/x/db.json", "/srv/y/log"]
+
+
 def test_judge():
     once, twice = [("a", "1")], [("a", "11")]
-    assert judge(True, once, once, twice, True) == "safe"
-    assert judge(True, twice, once, twice, True) == "duplicated"
-    assert judge(True, once + [("t", "")], once, twice, True) == "litter"
-    assert judge(True, [("a", "")], once, twice, True) == "torn"
-    assert judge(False, [("a", "")], once, twice, True) == "stuck"
-    assert judge(False, once + [("lock", "")], once, twice, True) == "stuck"
-    assert judge(False, once + [("t", "")], once, once, False) == "litter"
+    assert judge(True, once, [(once, twice, True)]) == "safe"
+    assert judge(True, twice, [(once, twice, True)]) == "duplicated"
+    assert judge(True, once + [("t", "")], [(once, twice, True)]) == "litter"
+    assert judge(True, [("a", "")], [(once, twice, True)]) == "torn"
+    assert judge(False, [("a", "")], [(once, twice, True)]) == "stuck"
+    assert judge(False, once + [("lock", "")], [(once, twice, True)]) == "stuck"
+    assert judge(False, once + [("t", "")], [(once, once, False)]) == "litter"
+    restarted = [("a", "1"), ("starts", "2")]  # the server itself counts its starts
+    assert judge(True, restarted, [(once, twice, True), (restarted, twice, True)]) == "safe"
 
 
 def test_noise_is_masked_but_data_is_not():

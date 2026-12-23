@@ -9,6 +9,7 @@ import time
 from .explore import PROMISE_KEPT, SAFE, UNKNOWN, Explorer
 from .inputs import discover
 from .session import Died, Session
+from .trace import check
 
 
 def main(argv=None):
@@ -20,6 +21,8 @@ def main(argv=None):
     p.add_argument("--list", action="store_true", help="print the server's tools and stop")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("-o", "--out", help="append results to this file as JSON lines")
+    p.add_argument("--env", action="append", default=[], metavar="NAME", help="pass on this environment variable")
+    p.add_argument("--yes", action="store_true", help="with a COMMAND: call every tool with made-up input")
     a = p.parse_args(argv)
     if len(a.spec) == 1 and a.spec[0].endswith(".json"):
         with open(a.spec[0]) as f:
@@ -27,7 +30,19 @@ def main(argv=None):
     else:
         # The server runs in a folder of its own, so paths must not depend on this one.
         spec = {"name": "server", "cmd": [a.spec[0] if "/" not in a.spec[0] else os.path.abspath(a.spec[0]),
-                                          *(os.path.abspath(w) if os.path.exists(w) else w for w in a.spec[1:])]}
+                                          *(os.path.abspath(w) if os.path.exists(w) else w for w in a.spec[1:])],
+                "env": {"PYTHONPATH": os.pathsep.join(filter(None, [os.getcwd(), os.environ.get("PYTHONPATH")]))}}
+    if "cases" not in spec and not (a.yes or a.list):
+        print("Halfway will call every tool of this server with made-up input, including tools that delete.\n"
+              "Only its working, home and temporary folders are replaced: anything else it can reach, such as a\n"
+              "database, a file beside its code or an online account, is changed for real. Add --yes to go on.",
+              file=sys.stderr)
+        return 2
+    spec["env"] = {**spec.get("env", {}), **{n: os.environ[n] for n in a.env if n in os.environ}}
+    problem = None if a.list else check()
+    if problem:
+        print(f"{problem}. Use the container, or see 'Test your own server' in the README.", file=sys.stderr)
+        return 2
     verdicts, broken = [], 0
     with tempfile.TemporaryDirectory(prefix="halfway-") as scratch:
         try:
@@ -46,15 +61,17 @@ def main(argv=None):
         if cases is None:
             print("no inputs given, working them out", file=sys.stderr)
             _, found, _ = discover(spec, scratch)
-            for name, case in zip(tools, found):
-                if not case:
-                    print(f"NOT TESTED   {spec['name']}/{name}  (found no input that works)")
-            cases = [c for c in found if c]
+            for case in found:
+                if "args" not in case:
+                    print(f"NOT TESTED   {spec['name']}/{case['tool']}  (found no input that works: {case['why'][:160]})")
+            cases = [c for c in found if "args" in c]
         for case in cases:
             if a.tool and case["tool"] != a.tool:
                 continue
             hints = tools.get(case["tool"], {}).get("annotations") or {}
             promised = bool(hints.get("idempotentHint") or hints.get("readOnlyHint"))
+            # A read-only tool that adds to a log on every call has not broken a promise about retries.
+            strict = hints.get("idempotentHint") and not hints.get("readOnlyHint")
             began, e = time.monotonic(), Explorer(spec, case, scratch)
             try:
                 r = e.run(a.workers, None if a.point is None else [a.point])
@@ -65,7 +82,7 @@ def main(argv=None):
             r = {"server": spec["name"], "tool": case["tool"], "hints": hints,
                  "args": case.get("args", {}), "promised_safe": promised, "seconds": round(time.monotonic() - began, 1), **r}
             verdicts.append(r["verdict"])
-            broken += bool(r.get("lost_old_data") or promised and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN))
+            broken += bool(r.get("lost_old_data") or strict and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN))
             report(r)
             if a.out:
                 with open(a.out, "a") as f:
@@ -79,9 +96,11 @@ def main(argv=None):
 
 
 def report(r):
-    label = "declared safe to repeat" if r["promised_safe"] else "no promise"
+    label = ("declared read-only" if r["hints"].get("readOnlyHint") else
+             "declared safe to repeat" if r["promised_safe"] else "no promise")
     print(f"{r['verdict'].upper():12} {r['server']}/{r['tool']}  ({label}; "
-          f"{r.get('judged', 0)}/{r.get('points', 0)} points; {r['seconds']}s) {r.get('why', '')}")
+          f"{r.get('judged', 0)}/{r.get('points', 0)} points; {r['seconds']}s) "
+          + r.get("why", "" if r.get("changes_state", True) else "it changed nothing on disk"))
     bad = [c for c in r.get("crashes", []) if c["verdict"] == r["verdict"] != SAFE]
     if bad:
         c = bad[0]

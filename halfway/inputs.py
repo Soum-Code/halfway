@@ -1,11 +1,13 @@
 """Works out inputs for a server's tools, so that nobody has to write them by hand.
 
 First it calls the tools that sound like they create something, to leave older records behind.
-Then it looks for a call to each tool that works and changes something in that state.
+Then it looks for a call to each tool that works and changes something in that state. When a
+tool refuses, its message usually names the property to add or to leave out, so that is tried next.
 """
 import copy
 import json
 import re
+import shutil
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -19,6 +21,8 @@ ID = re.compile(r"(?i)(^|_)(id|uuid|key|slug|ref|name|title|path|file)s?$|(Id|ID
 LABELLED = re.compile(r"(?i)\b(id|key|slug|uuid)\b[\"'`*]*\s*[:=#]\s*[\"'`*]*([\w.-]+)")
 BARE = re.compile(r"\b([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[a-z]{1,8}[-_][0-9a-zA-Z]{4,})\b")
 OTHERWISE = re.compile(r"(?i)remove|delete|clear|preview|dry_?run")  # options that turn a call into another one
+PREPARES = re.compile(r"(?i)(^|_)(boot|init|setup|start|open|connect|configure|enable)")
+MODE = re.compile(r"(?i)^(action|op|operation|mode|command|method)$")
 FILES = {"old.txt": "one\nabout two\nthree\n"}
 
 
@@ -101,12 +105,18 @@ def make(schema, name, seen, tag, full, top=None, depth=0):
         wanted = [p for p in schema.get("required", []) if p in properties]
         optional = [p for p in properties if p not in wanted and not OTHERWISE.search(p)]
         wanted += {"required": [], "one more": optional[:1], "all": optional}[full]
+        if depth and not wanted:  # an empty record is rarely valid
+            wanted = [p for p in properties if ID.search(p)][:1] or optional[:1]
         return {p: make(properties[p], p, seen, tag, full, top, depth + 1) for p in wanted}
     if kind == "array":
-        return [make(schema.get("items", {}), name, seen, tag, full, top, depth + 1)
-                for _ in range(max(1, schema.get("minItems", 1)))]
+        item = make(schema.get("items", {}), name, seen, tag, full, top, depth + 1)
+        if isinstance(item, str) and "/" not in item:
+            item = item.replace(" ", "-")  # tags may not contain spaces
+        return [item] * max(1, schema.get("minItems", 1))
     if kind == "boolean":
         return bool(re.search(r"(?i)confirm|force|intent|yes|allow|approve", name)) or schema.get("default", False)
+    if kind == "string" and re.search(r"(?i)^(from|source|src|old_?(path|name)?)$", name):
+        return str(seen.find("name") or "{work}/old.txt") if seen and seen.paths else "{work}/old.txt"
     known = seen.find(name) if seen and (ID.search(name) or kind != "string") else None
     if kind in ("integer", "number"):
         if isinstance(known, int):
@@ -132,8 +142,13 @@ def _text(schema, name, seen, tag):
         return "10:00"
     if fmt == "email" or re.search(r"(?i)email", name):
         return f"{tag}@example.com"
-    if re.search(r"(?i)(dir|directory|folder|root|cwd|workspace)$", name):
+    about = schema.get("description") or ""
+    if re.search(r"(?i)(dir|directory|folder|root|cwd|workspace)$", name) or (
+            re.search(r"(?i)path$", name) and re.search(r"(?i)\b(directory|folder)\b", about)
+            and not re.search(r"(?i)\bfile", about)):
         return "{work}"
+    if re.search(r"(?i)^(destination|dest|new_?path)$", name):
+        return f"{{work}}/{tag}.txt"
     if re.search(r"(?i)path|file(name)?$", name):
         return "{work}/old.txt" if seen else f"{{work}}/{tag}.txt"
     if re.search(r"(?i)^old_?(str|text|string)", name):
@@ -157,30 +172,63 @@ def variants(tool, seen, tag):
             args = make(schema, "", known, tag, full)
             if args not in out:
                 out.append(args)
+    for name, mode in (schema.get("properties") or {}).items():
+        if MODE.search(name) and isinstance(mode, dict) and mode.get("enum"):
+            out += [{**out[0], name: value} for value in mode["enum"][:10] if value != out[0].get(name)]
     return out
+
+
+def repair(args, message, schema, seen, tag):
+    """Changes the input the way the tool's complaint suggests, or returns None."""
+    properties = schema.get("properties") or {}
+    named = [p for p in properties if re.search(rf"(?<![\w]){re.escape(p)}(?!\w)", message)]
+    missing = [p for p in named if p not in args]
+    if missing:
+        return {**args, missing[0]: make(properties[missing[0]], missing[0], seen, tag, "required", schema, 1)}
+    if "{work}/" in json.dumps(args) and re.search(r"(?i)path|not found|no such|outside|absolute|relative", message):
+        return json.loads(json.dumps(args).replace("{work}/", ""))
+    optional = [p for p in named if p not in schema.get("required", [])]
+    if optional:
+        return {k: v for k, v in args.items() if k != optional[0]}
+    return None
+
+
+def attempt(e, s, root, tool, args, seen, tag, tries=6):
+    """Calls a tool, and again after each complaint. Returns (input that worked or None, reply)."""
+    schema, tried = tool.get("inputSchema") or {}, []
+    while args is not None and args not in tried and len(tried) < tries:
+        tried.append(args)
+        reply = e.invoke(s, {"tool": tool["name"], "args": args}, root)
+        if not reply.get("isError"):
+            return args, reply
+        args = repair(args, json.dumps(reply), schema, seen, tag)
+    return None, reply
 
 
 def _lines(state):
     return Counter((path, line) for path, body in state for line in body.splitlines() or [""])
 
 
-def discover(spec, scratch, timeout=8, jobs=4):
-    """Returns (tools, cases, base). `base` is a folder with older records, which the cases start from."""
+def discover(spec, scratch, timeout=10, jobs=4):
+    """Returns (tools, cases, base). `base` is a folder with older records, which the cases start from.
+    A case is {"tool", "args", "changes", "base"}, or {"tool", "why"} if no input worked."""
     e = Explorer({**spec, "files": {**FILES, **spec.get("files", {})}}, {}, scratch, timeout=timeout)
     e.prepare()
     seen, s = Seen(), e.open(e.base)
     try:
         tools = s.tools()
         # Two of each: a call may change the first, and must then leave the second alone.
-        for tag, tool in [(tag, t) for t in tools if CREATES.search(t["name"]) for tag in ("alpha", "gamma")]:
-            for args in variants(tool, seen, tag):
+        makers = sorted((t for t in tools if PREPARES.search(t["name"]) or CREATES.search(t["name"])),
+                        key=lambda t: not PREPARES.search(t["name"]))
+        for tag, tool in [(tag, t) for t in makers for tag in ("alpha", "gamma")]:
+            for args in variants(tool, seen, tag)[:6]:
                 try:
-                    reply = e.invoke(s, {"tool": tool["name"], "args": args}, e.base)
+                    args, reply = attempt(e, s, e.base, tool, args, seen, tag)
                 except Died:
                     s.kill()
                     s = e.open(e.base)
                     break
-                if not reply.get("isError"):
+                if args is not None:
                     seen.walk(args)
                     seen.read(reply, e.base)
                     break
@@ -193,25 +241,27 @@ def discover(spec, scratch, timeout=8, jobs=4):
 
     def find(tool):
         """The input that changes the most, since an empty one may 'work' and only write a log line."""
-        best = None
+        best, why = None, ""
         for args in variants(tool, seen, "beta"):
-            case = {"tool": tool["name"], "args": args}
             root = e.fresh()
             try:
                 s = e.open(root)
                 try:
-                    if e.invoke(s, case, root).get("isError"):
-                        continue
+                    args, reply = attempt(e, s, root, tool, args, seen, "beta")
                 finally:
                     s.close()
-            except Died:
+            except Died as err:
+                why = str(err)
+                continue
+            if args is None:
+                why = json.dumps(reply)[:300]
                 continue
             now = _lines(snapshot(root))
+            shutil.rmtree(root, ignore_errors=True)
             changes = ((now - idle) + (idle - now)).total()
             if not best or changes > best["changes"]:
-                best = {**case, "changes": changes}
-        return best
+                best = {"tool": tool["name"], "args": args, "changes": changes, "base": e.base}
+        return best or {"tool": tool["name"], "why": why}
 
     with ThreadPoolExecutor(jobs) as pool:
-        cases = list(pool.map(find, tools))
-    return tools, [c and {**c, "base": e.base} for c in cases], e.base
+        return tools, list(pool.map(find, tools)), e.base

@@ -1,0 +1,102 @@
+{
+ "abhishekmcp__notes/move_note": [
+  "false alarm",
+  "no note is lost: a counter in the index went from 2 to 3, so the line with the old number was gone"
+ ],
+ "counterparts/status": [
+  "bookkeeping",
+  "read-only tool; only its own session log differed, and clean runs differed as well when replayed"
+ ],
+ "crbro-memory/crbro_boot": [
+  "broken promise",
+  "replayed 5 of 5; a leftover guard file blocks the retry, which the author chose; reported as Octonove/crbro-memory#7"
+ ],
+ "crbro-memory/crbro_consolidate": [
+  "broken promise",
+  "replayed 5 of 5; a leftover guard file blocks the retry, which the author chose; reported as Octonove/crbro-memory#7"
+ ],
+ "crbro-memory/crbro_context": [
+  "broken promise",
+  "replayed 5 of 5; a leftover guard file blocks the retry, which the author chose; reported as Octonove/crbro-memory#7"
+ ],
+ "crbro-memory/crbro_map": [
+  "broken promise",
+  "replayed 5 of 5; a leftover guard file blocks the retry, which the author chose; reported as Octonove/crbro-memory#7"
+ ],
+ "fastrmemory/fastr_recall": [
+  "bookkeeping",
+  "read-only tool; one more entry in its list of retrievals"
+ ],
+ "filesystem-mcp/insert": [
+  "damage",
+  "replayed 5 of 5; reported as domdomegg/filesystem-mcp#54"
+ ],
+ "filesystem-mcp/str_replace": [
+  "damage",
+  "replayed 5 of 5; reported as domdomegg/filesystem-mcp#54"
+ ],
+ "withheld-1/tool-1": [
+  "damage",
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: the store is emptied before it is written, and a damaged store is treated as empty"
+ ],
+ "withheld-1/tool-4": [
+  "damage",
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: the store is emptied before it is written, and a damaged store is treated as empty"
+ ],
+ "localmcp-cli/computer_status": [
+  "bookkeeping",
+  "read-only tool; one more line in the audit log"
+ ],
+ "localmcp-cli/list_directory": [
+  "bookkeeping",
+  "read-only tool; one more line in the audit log"
+ ],
+ "localmcp-cli/read_file": [
+  "bookkeeping",
+  "read-only tool; one more line in the audit log"
+ ],
+ "localmcp-cli/search_files": [
+  "bookkeeping",
+  "read-only tool; one more line in the audit log"
+ ],
+ "project-knowledge-mcp/register_feature": [
+  "damage",
+  "replayed 5 of 5; reported as punic-pillars/project-knowledge-mcp#15"
+ ],
+ "project-knowledge-mcp/register_project": [
+  "damage",
+  "replayed 5 of 5; reported as punic-pillars/project-knowledge-mcp#15"
+ ],
+ "project-knowledge-mcp/remove_feature": [
+  "damage",
+  "replayed 5 of 5; reported as punic-pillars/project-knowledge-mcp#15"
+ ],
+ "project-knowledge-mcp/remove_project": [
+  "damage",
+  "replayed 5 of 5; reported as punic-pillars/project-knowledge-mcp#15"
+ ],
+ "withheld-2/tool-1": [
+  "broken promise",
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it"
+ ],
+ "withheld-2/tool-2": [
+  "broken promise",
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it"
+ ],
+ "tan-memory/reminder_write": [
+  "damage",
+  "replayed 5 of 5; reported as heenljy/tan-memory#1"
+ ],
+ "toon-memory/memory_checkpoint": [
+  "broken promise",
+  "replayed 5 of 5; each repeat saves another checkpoint; reported as LuiggiVal08/toon-memory#4"
+ ],
+ "toon-memory/memory_recall": [
+  "bookkeeping",
+  "read-only tool; the use count of the entries it returned went up again"
+ ],
+ "toon-memory/memory_search": [
+  "bookkeeping",
+  "read-only tool; the use count of the entries it returned went up again"
+ ]
+}

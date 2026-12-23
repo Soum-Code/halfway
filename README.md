@@ -94,6 +94,11 @@ undisturbed calls nor restarts touch, are missing after the crash and the retry.
 
 ## Results on real servers
 
+There are two sets of results: a **pilot** on 30 servers with inputs I wrote by hand, and a **study** that tried every
+eligible server with inputs that Halfway worked out by itself.
+
+### Pilot: inputs written by hand
+
 68 tools on 30 servers were crash-tested, at 929 crash points.
 
 | | tools | servers |
@@ -138,16 +143,46 @@ claimed otherwise, 7 were false alarms (only a log or a search index differed) a
 Every failure in this table was replayed five times with the same result each time, then checked by hand. For
 most of them I also found the cause in the server's source. Details are in `pilot/checked.json`, raw results in `pilot/results.jsonl`.
 
+### Study: every eligible server, no inputs written by hand
+
+| | servers | tools |
+|---|---|---|
+| npm packages in the registry sample | 290 | |
+| installed and started | 234 | 3,669 |
+| **crash-tested**, at 2,255 crash points | **44** | **154** |
+
+Most of the 3,669 tools never got that far: 2,248 changed nothing on disk with the input Halfway found, and for 1,256 it
+found no input that works. About half of those answered with something about an account, a key or the network, going
+by keywords. So this is a study of 44 servers, 17 of which were not in the pilot, and not of 290.
+
+| what Halfway flagged | tools | after checking by hand |
+|---|---|---|
+| older data is lost | 10 | 9 real, on 4 servers. 1 false alarm: a counter that had changed |
+| `idempotentHint` tool duplicated, torn or stuck | 7 of 16 | 7 real, on 3 servers |
+| `readOnlyHint` tool that differs after the retry | 8 | only logs and use counts, so not faults |
+
+In 6 of the 9 losses, the retry reported success. Two of the servers with faults were not in the pilot. They are
+withheld here and in the data until their maintainers have been told.
+
+**How much it misses.** The pilot gives a yardstick: of its 16 confirmed failures, the study flagged 12 without any help.
+It found no input for one, a call without effect for another, and saw only leftover files for two. The input finder was
+improved while looking at the pilot's tools, so expect it to do worse on others.
+
+**It was run twice.** The rules in `study/run.py` were published before the first full run. That run found 7 of the 16, and an
+independent review then showed two ways to get a wrong verdict. I fixed those, improved the input finder and ran
+everything again under the same rules. Five servers were run once more because Halfway had mistaken a file of its own
+for a change by the server. Both runs are in `study/`; every flagged tool was then replayed five times.
+
 ### How the servers were chosen
 
 Sixteen search terms, fixed in advance, matched 1,399 servers in the official MCP registry. Of these, 290 were npm
-packages that run locally and need no settings. I chose 57 from their descriptions, at most two per publisher,
-before testing any of them. 42 of the 57 started.
+packages that run locally and need no settings. The study tried all of them. For the pilot I chose 57 from their
+descriptions, at most two per publisher, before testing any of them. 42 of the 57 started.
 
 ### What this does not show
 
 - It is **not** an estimate for all MCP servers: the sample is small, npm only, and leans towards note and memory tools.
-- I wrote one or two inputs per tool by hand. Other inputs may behave differently.
+- Each tool was tried with one or two inputs. Other inputs may behave differently.
 - The process is killed, not the machine. Losing power can do more damage, because unsaved disk buffers go too.
 - Many of these windows last well under a millisecond. Halfway shows what can happen, not how often.
 - Changes made through memory-mapped files or `io_uring` are not seen as crash points.
@@ -171,10 +206,11 @@ before testing any of them. 42 of the 57 started.
 sh test.sh
 ```
 
-The suite runs Halfway on a server with 20 tools whose correct verdicts are known in advance, including two
-bugs that Halfway itself once got wrong: a kill that missed its target, and a fault hidden in a second thread.
+The suite runs Halfway on a server with 22 tools whose correct verdicts are known in advance. They include cases that
+Halfway itself once got wrong: a kill that missed its target, a fault hidden in a second thread, a server that stores its
+data elsewhere, and one that tidies up whenever it starts.
 
-## Repeating the pilot
+## Repeating the results
 
 ```sh
 docker build -t halfway-pilot -f pilot/Dockerfile .
@@ -183,7 +219,16 @@ python pilot/report.py pilot/results.jsonl
 ```
 
 Leave out `--only` to run all of it, which takes about five minutes on a laptop when split three ways with `--shard`.
-Package versions are pinned in `pilot/install.txt`, but not the versions of their own dependencies.
+The study needs about 15 GB of disk and half an hour:
+
+```sh
+docker build -t halfway-study --build-arg LIST=study/install.txt -f pilot/Dockerfile .
+IMAGE=halfway-study sh run.sh python pilot/list.py > commands.jsonl
+IMAGE=halfway-study MEM=4g sh run.sh python -m study.run commands.jsonl --jobs 6 > results.jsonl
+python study/report.py study/results.jsonl study/checked.json
+```
+
+Package versions are pinned in `pilot/install.txt` and `study/install.txt`, but not the versions of their own dependencies.
 
 I repeated the whole pilot once on a freshly built image: 76 of 78 verdicts were the same, including all 16 failures in
 the table. The other two moved between "cannot tell" and "safe" or "blocked".

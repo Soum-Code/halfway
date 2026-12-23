@@ -75,13 +75,13 @@
   "damage",
   "replayed 5 of 5; reported as punic-pillars/project-knowledge-mcp#15"
  ],
- "withheld-2/tool-1": [
+ "suprasuta-markdown-mcp/convert_folder_to_markdown": [
   "broken promise",
-  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it"
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it; reported as Narashiman-K/Markdown-Notes-MCP#1"
  ],
- "withheld-2/tool-2": [
+ "suprasuta-markdown-mcp/convert_to_markdown": [
   "broken promise",
-  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it"
+  "replayed 5 of 5, reproduced without Halfway, cause found in the source: a crash leaves an empty output file, and the repeated call writes a second one beside it; reported as Narashiman-K/Markdown-Notes-MCP#1"
  ],
  "tan-memory/reminder_write": [
   "damage",

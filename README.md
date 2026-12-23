@@ -164,8 +164,12 @@ by keywords. So this is a study of 44 servers, 17 of which were not in the pilot
 | `idempotentHint` tool duplicated, torn or stuck | 7 of 16 | 7 real, on 3 servers |
 | `readOnlyHint` tool that differs after the retry | 8 | only logs and use counts, so not faults |
 
-In 6 of the 9 losses, the retry reported success. Two of the servers with faults were not in the pilot. They are
-withheld here and in the data until their maintainers have been told.
+In 6 of the 9 losses, the retry reported success. Two of the servers with faults were not in the pilot:
+
+- `suprasuta-markdown-mcp` 0.1.4, `convert_to_markdown` and `convert_folder_to_markdown`, both with `idempotentHint`: a crash
+  leaves an empty output file, and the retry writes the text to a second one beside it ([reported](https://github.com/Narashiman-K/Markdown-Notes-MCP/issues/1)).
+- A memory server whose saved memories can all be lost. I found no public place to report it, so it is withheld here and
+  in the data.
 
 **How much it misses.** The pilot gives a yardstick: of its 16 confirmed failures, the study flagged 12 without any help.
 It found no input for one, a call without effect for another, and saw only leftover files for two. The input finder was

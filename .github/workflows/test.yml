@@ -10,3 +10,18 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build -t halfway .
       - run: CPUS=$(nproc) sh test.sh
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          command: python3 tests/planted.py
+          options: --tool atomic_order
+      - uses: ./
+        id: bad
+        continue-on-error: true
+        with:
+          command: python3 -m tests.notes
+      - run: test "${{ steps.bad.outcome }}" = failure

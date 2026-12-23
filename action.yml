@@ -1,0 +1,23 @@
+name: Halfway
+description: Kills an MCP server midway through its tool calls, retries, and fails if data does not survive
+inputs:
+  command:
+    description: The command that starts your server, for example "node dist/index.js", or the path of a SPEC.json
+    required: true
+  options:
+    description: Extra options, such as "--tool save_note"
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get install -y -q strace libcap2-bin >/dev/null
+        sudo setcap cap_sys_ptrace+ep "$(command -v strace)"
+    - shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        COMMAND: ${{ inputs.command }}
+        OPTIONS: ${{ inputs.options }}
+      # Unquoted on purpose: both are lists of words.
+      run: python3 -m halfway $OPTIONS -- $COMMAND

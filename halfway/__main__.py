@@ -1,6 +1,7 @@
 """halfway [OPTIONS] SPEC.json, or halfway [OPTIONS] -- COMMAND THAT STARTS A SERVER"""
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
@@ -24,7 +25,9 @@ def main(argv=None):
         with open(a.spec[0]) as f:
             spec = json.load(f)
     else:
-        spec = {"name": "server", "cmd": a.spec}
+        # The server runs in a folder of its own, so paths must not depend on this one.
+        spec = {"name": "server", "cmd": [a.spec[0] if "/" not in a.spec[0] else os.path.abspath(a.spec[0]),
+                                          *(os.path.abspath(w) if os.path.exists(w) else w for w in a.spec[1:])]}
     verdicts, broken = [], 0
     with tempfile.TemporaryDirectory(prefix="halfway-") as scratch:
         try:
@@ -62,14 +65,17 @@ def main(argv=None):
             r = {"server": spec["name"], "tool": case["tool"], "hints": hints,
                  "args": case.get("args", {}), "promised_safe": promised, "seconds": round(time.monotonic() - began, 1), **r}
             verdicts.append(r["verdict"])
-            broken += promised and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN)
+            broken += bool(r.get("lost_old_data") or promised and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN))
             report(r)
             if a.out:
                 with open(a.out, "a") as f:
                     f.write(json.dumps(r) + "\n")
     if broken:
         return 1
-    return 2 if not verdicts or UNKNOWN in verdicts else 0  # untested is not a pass
+    untested = verdicts.count(UNKNOWN)
+    if "cases" not in spec and untested < len(verdicts):
+        return 0  # nobody asked for these tools by name; those left out are listed above
+    return 2 if not verdicts or untested else 0  # untested is not a pass
 
 
 def report(r):

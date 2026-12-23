@@ -60,3 +60,8 @@ def test_ids_are_taken_from_replies():
     seen = Seen()
     seen.read({"content": [{"type": "text", "text": "Saved with ID: 42"}]}, "/r")
     assert seen.find("task_id") == "42"
+
+
+def test_a_relative_path_in_the_command_works(monkeypatch):
+    monkeypatch.chdir("/app")
+    assert main(["--tool", "atomic_order", "--", sys.executable, "tests/planted.py"]) == 0

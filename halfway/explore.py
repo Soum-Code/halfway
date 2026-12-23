@@ -1,4 +1,5 @@
 """Kills a tool at each point where it changes something, retries, and judges."""
+import copy as copying
 import difflib
 import itertools
 import os
@@ -9,8 +10,9 @@ import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
+from . import power
 from .session import Died, Session, fill
-from .state import DATABASE, mask, snapshot, words
+from .state import DATABASE, clean as clean_text, mask, snapshot, words
 from .trace import Tracer
 
 SAFE, LITTER, BLOCKED, DUPLICATED, TORN, STUCK, UNKNOWN = (
@@ -25,6 +27,7 @@ class Explorer:
         self.scratch = tempfile.mkdtemp(dir=scratch)
         self.base = f"{self.scratch}/r0000"  # as long as the names of its copies, see fresh()
         self.runs = itertools.count(1)  # safe to share between threads
+        self.clean = None  # what undisturbed runs lead to, once run() has found out
         self.known = set()  # words that every clean run agrees on
 
     def open(self, root):
@@ -65,8 +68,11 @@ class Explorer:
             out.append((mask(path, self.known), "\n".join(lines)))
         return sorted(out)
 
+    def fresh_name(self):
+        return f"{self.scratch}/r{next(self.runs):04d}"
+
     def fresh(self):
-        root = f"{self.scratch}/r{next(self.runs):04d}"
+        root = self.fresh_name()
         copy(self.base, root)
         return root
 
@@ -129,6 +135,12 @@ class Explorer:
         else:
             return {"point": k, "verdict": UNKNOWN, "why": "could not hit this point reliably"}
         out = {"point": k, "at": " ".join(self.steps(events)[k])}
+        out |= self.recover(root, clean)
+        shutil.rmtree(root, ignore_errors=True)
+        return out
+
+    def recover(self, root, clean):
+        """Restarts the server on what is left, repeats the call and judges the result."""
         broken = self.view(snapshot(root))
         verdict, after, why = self.retry(root, clean)
         if verdict == STUCK:  # is it for good, or only until a leftover lock expires?
@@ -137,13 +149,75 @@ class Explorer:
             if later != STUCK:
                 verdict = BLOCKED if later in PROMISE_KEPT else later
                 after, why = state, f"refused at first ({why}), accepted after an hour"
-        out["verdict"] = verdict
+        out = {"verdict": verdict}
         if verdict != SAFE:
             lost = self.kept - content(after or broken)
             closest = min((diff(once, after or broken) for once, _, _ in clean), key=len)
             out |= {"why": why, "diff": closest, "lost": sorted(lost)[:20]}
-        shutil.rmtree(root, ignore_errors=True)
         return out
+
+    def record(self):
+        """One undisturbed call: its folder, the disk before it, everything it did, and the reply's pipe."""
+        root = self.fresh()
+        s = self.open(root)
+        try:
+            t = Tracer(s, root, f"{root}.log", record=power.CALLS)
+            disk = power.Disk(root, s.pids())
+            self.invoke(s, self.case, root)
+            t.settle()
+        finally:
+            s.kill()
+        return root, disk, t.stop(), t.reply_pipe
+
+    def power(self, workers=4):
+        """What power cuts do that kills cannot. To be called after run(), which finds out what is normal."""
+        root, disk, lines, pipe = self.record()
+        try:
+            found = {ext4: power.leftovers(copying.deepcopy(disk), lines, pipe, ext4) for ext4 in (False, True)}
+        except (power.Unclear, OSError) as err:
+            return {"verdict": UNKNOWN, "why": str(err)}
+        states = {**found[True][0], **found[False][0]}
+        chosen = [list(states)[i] for i in sample(len(states), self.max_points)]
+
+        def restored(state):
+            to = self.fresh_name()
+            power.restore(state, root, to)
+            return to
+
+        def test(state):
+            step, before, after = states[state]
+            to = restored(state)
+            call, _, target = step.partition(" ")
+            hit = {"after": f"{call} {mask(clean_text(target, root), self.known)}".strip(), "after_reply": after, "ext4": state in found[True][0],
+                   **self.recover(to, self.clean)}
+            shutil.rmtree(to, ignore_errors=True)
+            if hit["verdict"] == DUPLICATED and not before:
+                hit["verdict"] = SAFE  # the call was already answered, so nobody repeats it because of this
+            return hit
+
+        with ThreadPoolExecutor(workers) as pool:
+            hits = list(pool.map(test, chosen))
+
+        def forgotten(ext4):
+            """Whether the call was answered but its effect is gone, once the server is started again."""
+            to = restored(found[ext4][1])
+            try:
+                after = self.view(self.complete(times=0, root=to)[1])
+            except Died:
+                return True
+            return all(Counter(once) - Counter(after) for once, _, _ in self.clean)
+
+        def worst(hits):
+            return next((v for v in WORST_FIRST if any(h["verdict"] == v for h in hits)), SAFE)
+
+        verdict = worst(hits)
+        if verdict in PROMISE_KEPT and len(chosen) < len(states):
+            verdict = UNKNOWN
+        on_ext4 = [h for h in hits if h["ext4"]]
+        return {"verdict": verdict, "why": "", "states": len(states), "tried": len(chosen), "hits": hits,
+                "lost_old_data": any(h.get("lost") for h in hits), "forgotten": forgotten(False),
+                "ext4": {"verdict": worst(on_ext4), "lost_old_data": any(h.get("lost") for h in on_ext4),
+                         "forgotten": forgotten(True)}}
 
     def restarted(self, starts):
         """What one call and two calls lead to, without a crash, if the server is started several times."""
@@ -186,6 +260,7 @@ class Explorer:
         self.kept = content(start)
         for one, two, _ in clean:
             self.kept &= content(one) & content(two)
+        self.clean = clean
         reachable = [k for k, e in enumerate(events) if e.reachable]
         chosen = only if only is not None else [
             reachable[i] for i in sample(len(reachable), self.max_points)]

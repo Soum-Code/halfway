@@ -1,6 +1,6 @@
 """Tests every eligible server from pilot/candidates.json, with inputs worked out by halfway.inputs.
 
-    python -m study.run COMMANDS.jsonl [--only SLUG[/TOOL]] [--shard I/N] [--replay RESULTS.jsonl]
+    python -m study.run COMMANDS.jsonl [--only SLUG[/TOOL]] [--shard I/N] [--replay RESULTS.jsonl] [--power]
 
 These rules were committed (2188ab4) before the first full run. Until then, only three servers with known faults had
 been used to try the input finder: filesystem-mcp, project-knowledge-mcp and tan-memory. The first run reached too few
@@ -14,6 +14,12 @@ study/first_run.jsonl holds the first results. The rules did not change:
   undisturbed calls touch, are missing after a crash and a retry;
 - the second is a tool declared safe to repeat that ends up duplicated, torn or stuck;
 - nothing counts as a failure until it has been replayed and checked by hand.
+
+--power cuts the power instead of killing the process (see halfway/power.py). Its rules, also fixed before the first run:
+- the same choice of tools; at most 40 states per tool;
+- the main outcome is a tool that loses older data in a power cut but lost none when it was killed;
+- each is reported for any file system, and for ext4 with default settings, separately;
+- `forgotten`, a change undone after the reply, is counted but not called a fault: few programs promise more.
 """
 import argparse
 import concurrent.futures as cf
@@ -38,7 +44,7 @@ def promised(tool):
     return bool(hints.get("idempotentHint") or hints.get("readOnlyHint"))
 
 
-def study(server, workers, only="", replay=None):
+def study(server, workers, only="", replay=None, power=False):
     """Yields one result per tool. `replay` maps a tool to the crash point to repeat five times."""
     spec = {"name": server["slug"], "cmd": server["cmd"]}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
@@ -65,7 +71,9 @@ def study(server, workers, only="", replay=None):
             else:
                 e, kills = Explorer(spec, case, scratch, POINTS), memory_kills()
                 try:
-                    r = e.run(workers, [replay[name]] * 5 if replay else None)
+                    r = e.run(workers, [] if power else [replay[name]] * 5 if replay else None)
+                    if power and e.clean:
+                        r = {k: r[k] for k in ("changes_state", "points")} | {"power": e.power(workers)}
                 except Exception as err:  # one bad tool must not hide the others
                     r = {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
                 finally:
@@ -80,6 +88,7 @@ def main():
     p.add_argument("--only", default="")
     p.add_argument("--shard", default="0/1")
     p.add_argument("--replay")
+    p.add_argument("--power", action="store_true")
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--workers", type=int, default=3)
     a = p.parse_args()
@@ -100,7 +109,7 @@ def main():
 
     def one(server):
         try:
-            return [*study(server, a.workers, tool, points.get(server["slug"]) if a.replay else None)]
+            return [*study(server, a.workers, tool, points.get(server["slug"]) if a.replay else None, a.power)]
         except Exception as err:
             return [{"server": server["slug"], "status": "failed", "why": f"{type(err).__name__}: {err}"}]
 

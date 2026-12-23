@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from halfway import power
 from halfway.__main__ import main
 from halfway.explore import Explorer, judge, sample
 from halfway.state import clean, mask, snapshot
@@ -30,6 +31,33 @@ def test_exit_code(tool, args, code, tmp_path):
     spec = tmp_path / "spec.json"
     spec.write_text(json.dumps({**SPEC, "cases": [{"tool": tool, "args": {"id": "A1"}}]}))
     assert main([str(spec), *args]) == code
+
+
+@pytest.mark.parametrize("name, verdict, lost, on_ext4, forgotten", [
+    ("atomic_order", "stuck", True, "safe", True),  # replaced by a file whose content never reached the disk
+    ("flushed_order", "safe", False, "safe", False),
+    ("in_place_forgiving", "torn", True, "safe", True),  # the reply was already out
+    ("sql_one_transaction", "safe", False, "safe", False)])
+def test_power_cut(name, verdict, lost, on_ext4, forgotten, tmp_path):
+    e = Explorer(SPEC, {"tool": name, "args": {"id": "A1"}, "setup": [{"tool": name, "args": {"id": "A0"}}]}, tmp_path)
+    e.run(only=[])
+    p = e.power()
+    assert (p["verdict"], p["lost_old_data"], p["ext4"]["verdict"], p["forgotten"]) == (verdict, lost, on_ext4, forgotten), p
+
+
+def test_power_cut_model_follows_every_way_to_write(tmp_path):
+    e = Explorer(SPEC, {"tool": "many_ways", "args": {"id": "A1"}}, tmp_path, max_points=3)
+    e.run(only=[])
+    p = e.power()
+    assert not p["why"] and p["states"] > 5, p
+
+
+def test_power_cut_model_admits_what_it_missed(tmp_path):
+    (tmp_path / "a").write_text("changed behind its back")
+    disk = power.Disk(str(tmp_path), [])
+    (tmp_path / "a").write_text("again")
+    with pytest.raises(power.Unclear):
+        power.leftovers(disk, [], "")
 
 
 def test_exit_code_when_the_server_does_not_start(tmp_path):

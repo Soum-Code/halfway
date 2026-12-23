@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -53,6 +54,50 @@ def atomic_order(id: str) -> str:
         s["orders"].append(id)
         s["stock"] -= 1
         save("shop.json", s)
+    return "ok"
+
+
+@tool("safe")
+def flushed_order(id: str) -> str:
+    """As above, and flushed before the rename, so that it survives a power cut as well."""
+    s = load("shop.json", {"orders": []})
+    if id not in s["orders"]:
+        with open("shop.json.new", "w") as f:
+            json.dump({"orders": s["orders"] + [id]}, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace("shop.json.new", "shop.json")
+    return "ok"
+
+
+@tool("cannot tell")
+def many_ways(id: str) -> str:
+    """Writes in every way that halfway.power claims to follow, which it checks against the real files.
+    Kills cannot reach every point in the short-lived shell."""
+    shutil.rmtree("ways", ignore_errors=True)
+    os.makedirs("ways/a")
+    fd = os.open("ways/a/one", os.O_RDWR | os.O_CREAT | os.O_TRUNC)
+    os.writev(fd, [b"h\xc3\xa9llo \"", b"\\ \0001\n", id.encode()])
+    os.pwrite(fd, b"HE", 0)
+    os.lseek(fd, 4, os.SEEK_SET)
+    os.read(fd, 2)
+    twin = os.dup(fd)
+    os.write(twin, b"twin")  # goes on where the read ended
+    os.write(fd, b"!")
+    os.ftruncate(fd, 14)
+    out = os.open("ways/a/two", os.O_WRONLY | os.O_CREAT)
+    os.sendfile(out, fd, 0, 9)
+    os.copy_file_range(fd, out, 3, 2)
+    for n in (fd, twin, out):
+        os.close(n)
+    os.truncate("ways/a/two", 20)
+    os.link("ways/a/two", "ways/three")
+    with open("ways/three", "a") as f:
+        f.write("end")
+    os.symlink("a/one", "ways/link")
+    os.rename("ways/a", "ways/b")
+    subprocess.run(["sh", "-c", "echo x >> ways/b/one; echo y > ways/four; mv ways/four ways/five"], check=True)
+    POOL.submit(pathlib.Path("ways/six").write_text, id).result()
     return "ok"
 
 

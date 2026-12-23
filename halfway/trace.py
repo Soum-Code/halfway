@@ -45,12 +45,14 @@ def check():
 
 
 class Tracer:
-    def __init__(self, session, root, log, kill_at=None):
+    def __init__(self, session, root, log, kill_at=None, record=None):
+        """`record` lists the calls to log together with all their data."""
         self.root, self.log = root, log
         # Identified from our end: some servers move their output off descriptor 1.
         self.reply_pipe = f"pipe:[{os.fstat(session.proc.stdout.fileno()).st_ino}]"
         self.threads = [int(t) for p in session.pids() for t in sorted(os.listdir(f"/proc/{p}/task"), key=int)]
-        cmd = ["strace", "-y", "-s", "0", "-o", log, "-e", f"trace={CALLS}"]
+        cmd = ["strace", "-y", "-s", "4000000" if record else "0", "-o", log, "-e",
+               "trace=" + (",".join("?" + c for c in record) if record else CALLS)]
         if kill_at:
             cmd += ["-e", f"inject={kill_at.syscall}:signal=SIGKILL:when={kill_at.nth}"]
         self.alone = ""
@@ -82,7 +84,8 @@ class Tracer:
                 size, since = now, time.monotonic()
             time.sleep(0.02)
 
-    def finish(self):
+    def stop(self):
+        """Waits for strace to end; returns its log."""
         try:
             self.proc.wait(5)
         except subprocess.TimeoutExpired:
@@ -90,7 +93,10 @@ class Tracer:
             self.proc.wait()
         self.proc.stderr.close()
         with open(self.log, errors="replace") as f:
-            lines = [self.alone + line for line in f]
+            return [self.alone + line for line in f]
+
+    def finish(self):
+        lines = self.stop()
         self.outside = outside(lines, self.root)
         return parse(lines, self.root, self.reply_pipe, self.threads)
 

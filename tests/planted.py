@@ -118,7 +118,8 @@ def sql_two_transactions(id: str) -> str:
 
 @tool("safe")
 def noisy_but_safe(id: str) -> str:
-    """Writes a new time on every call, which is not a fault."""
+    """Writes a new time on every call, which is not a fault. Nor is a message on stderr."""
+    print("saving", file=sys.stderr, flush=True)
     save("seen.json", {"id": id, "at": datetime.now(timezone.utc).isoformat()})
     return "ok"
 

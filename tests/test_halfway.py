@@ -90,7 +90,8 @@ def test_changes_outside_the_folder_are_noticed():
     log = ['7 openat(AT_FDCWD</r/work>, "a", O_WRONLY|O_CREAT, 0666) = 4</r/work/a>',
            '7 write(4</srv/x/db.json>, ""..., 5) = 5', '7 unlink("/r/work/a") = 0',
            '7 openat(AT_FDCWD</srv/y>, "log", O_WRONLY) = 5', '7 rename("/etc/a", "/etc/b") = -1 EACCES',
-           '7 write(2</dev/null>, ""..., 5) = 5', '7 openat(AT_FDCWD</srv>, "z", O_RDONLY) = 5']
+           '7 write(2</dev/null>, ""..., 5) = 5', '7 openat(AT_FDCWD</srv>, "z", O_RDONLY) = 5',
+           '7 write(2</tmp/#41280>(deleted), ""..., 5) = 5']
     assert outside(log, "/r") == ["/srv/x/db.json", "/srv/y/log"]
 
 

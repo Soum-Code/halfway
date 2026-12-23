@@ -110,7 +110,8 @@ def outside(lines, root):
         else:  # a relative name belongs to the folder shown before it
             folder = re.match(r"(?:AT_FDCWD|\d+)<(.*?)>", args)
             paths = [os.path.join(folder[1] if folder else root, p) for p in re.findall(r'"([^"]*)"', args)]
-        found |= {p for p in map(os.path.normpath, paths) if not p.startswith((root + "/", "/dev/", "/proc/"))}
+        found |= {p for p in map(os.path.normpath, paths) if not p.startswith((root + "/", "/dev/", "/proc/"))
+                  and not re.search(r"/#\d+( \(deleted\))?$", p)}  # a file without a name, such as our own for stderr
     return sorted(found)
 
 

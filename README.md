@@ -7,7 +7,7 @@ changes something, restarts it, repeats the same call, and compares the files on
 interrupted. No language model is involved: the verdict comes from the data.
 
 MCP lets a tool declare itself safe to repeat (`idempotentHint`), and a client may retry on the strength of that.
-Halfway checks whether it is true.
+Halfway looks for a case where it is not.
 
 ## A real example
 
@@ -36,10 +36,42 @@ TORN         planted/two_file_order  (declared safe to repeat; 7/7 points; 2.1s)
     -work/stock.json: 9
 ```
 
-To test your own server, install it in an image built `FROM halfway` (see `pilot/Dockerfile`) and describe it in a
-file like `examples/planted.json`: the command that starts it, and for each tool some arguments and, if needed,
-`setup` calls. `{work}` stands for the server's working folder. The exit code is 1 if a tool that is declared safe
-to repeat turns out not to be, 2 if something could not be tested, and 0 otherwise, so it can run in CI.
+### Test your own server
+
+Halfway reads each tool's input schema, creates a few older records, finds inputs that work, and starts crashing.
+It calls **every** tool with made-up input, including those that delete, so use the container. It has no network,
+and sees your server's folder read-only:
+
+```sh
+SERVER=/path/to/your-server sh run.sh python -m halfway --yes -- node /server/dist/index.js
+```
+
+Node and Python are in the image. If your server needs more, build an image `FROM halfway`, as `pilot/Dockerfile` does.
+Tools that Halfway finds no working input for are listed as not tested, with the server's last answer.
+
+Without the container, only the working, home and temporary folders are replaced. Anything else your server can
+reach, such as a database, a file beside its code or an online account, is **changed for real**. This needs Linux and
+`strace`, and most systems only let it watch other programs after
+`sudo setcap cap_sys_ptrace+ep "$(command -v strace)"`, which gives every user of the machine that right.
+
+Environment variables are not passed on unless you ask for them with `--env NAME`. To choose the inputs yourself,
+describe the server in a file like `examples/planted.json`: the command, and for each tool some arguments and, if
+needed, `setup` calls. `{work}` stands for the server's working folder.
+
+### In GitHub Actions
+
+```yaml
+- uses: actions/checkout@v7
+- run: npm ci && npm run build
+- uses: Soum-Code/halfway@main
+  with:
+    command: node dist/index.js
+```
+
+Use it only where the server cannot reach anything that matters: here it does have a network.
+
+The exit code is 1 if older data is lost, or if a tool with `idempotentHint` turns out not to be safe to repeat. It is
+2 if nothing could be tested, or if an input you wrote yourself could not be. Otherwise it is 0.
 
 ## Verdicts
 
@@ -49,11 +81,16 @@ to repeat turns out not to be, 2 if something could not be tested, and 0 otherwi
 | litter | right data, plus leftover files |
 | blocked | refused at first, right once a leftover lock is an hour old |
 | duplicated | the work was done twice |
-| torn | the data is wrong in some other way |
+| torn | the data differs in some other way, if only by an extra log line |
 | stuck | the retry fails, or never answers |
 | cannot tell | clean runs disagree, or some crash points could not be tested |
 
 A tool passes only if **every** crash point was tested. Otherwise the answer is "cannot tell".
+
+A tool that changes files outside the test folder also gets "cannot tell", because nothing compares those.
+
+Separately, Halfway reports when **older data is lost**: records that existed before the call, and that neither
+undisturbed calls nor restarts touch, are missing after the crash and the retry.
 
 ## Results on real servers
 
@@ -125,7 +162,7 @@ before testing any of them. 42 of the 57 started.
 2. Watch the call with `strace` to list every system call that changes a file, plus the reply itself. Each is a crash point.
 3. For each point, start from a fresh copy, attach `strace` and have it send `SIGKILL` as that call begins. The run
    counts only if the log proves that this exact call was cut off.
-4. Restart the server, repeat the call and compare. If the retry is refused, make the files an hour older and try
+4. Restart the server, repeat the call and compare, also with undisturbed runs that start the server as often. If the retry is refused, make the files an hour older and try
    once more, to tell a lock that expires from one that never does.
 
 ## Tests

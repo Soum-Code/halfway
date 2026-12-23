@@ -96,6 +96,15 @@ def test_noise_is_masked_but_data_is_not():
     assert clean("/r at 2026-12-22T10:00:00Z n=10", "/r") == "<root> at <time> n=10"
 
 
+def test_order_does_not_depend_on_random_ids(tmp_path):
+    seen = []
+    for ids in ("a1", "b2"), ("b2", "a1"):
+        (tmp_path / "work").mkdir(exist_ok=True)
+        (tmp_path / "work/n.json").write_text(json.dumps(dict(zip(ids, ("tea", "milk")))))
+        seen.append([mask(body, {"tea", "milk"}) for _, body in snapshot(str(tmp_path))])
+    assert seen[0] == seen[1]
+
+
 def test_full_text_index_layout_is_not_data(tmp_path):
     seen = []
     for writes in (1, 2):

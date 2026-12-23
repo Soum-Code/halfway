@@ -1,9 +1,12 @@
 """Kills a tool at each point where it changes something, retries, and judges."""
 import difflib
+import itertools
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from .session import Died, Session, fill
@@ -17,21 +20,23 @@ PROMISE_KEPT = (SAFE, LITTER, BLOCKED)  # the data ends up right
 
 
 class Explorer:
-    def __init__(self, spec, case, scratch, max_points=60):
-        self.spec, self.case, self.max_points = spec, case, max_points
+    def __init__(self, spec, case, scratch, max_points=60, timeout=20):
+        self.spec, self.case, self.max_points, self.timeout = spec, case, max_points, timeout
         self.scratch = tempfile.mkdtemp(dir=scratch)
         self.base = f"{self.scratch}/r0000"  # as long as the names of its copies, see fresh()
-        self.runs = 0
+        self.runs = itertools.count(1)  # safe to share between threads
         self.known = set()  # words that every clean run agrees on
 
     def open(self, root):
-        return Session(self.spec["cmd"], root, self.spec.get("env"))
+        return Session(self.spec["cmd"], root, self.spec.get("env"), self.timeout)
 
     def invoke(self, session, call, root, stop=lambda: False):
         return session.call(call["tool"], fill(call.get("args", {}), root), stop)
 
     def prepare(self):
         """Builds the starting state once. Every run begins from a copy of it."""
+        if self.case.get("base"):
+            return copy(self.case["base"], self.base)
         os.makedirs(f"{self.base}/work")
         for name, text in self.spec.get("files", {}).items():
             path = f"{self.base}/work/{name}"
@@ -61,19 +66,8 @@ class Explorer:
         return sorted(out)
 
     def fresh(self):
-        self.runs += 1
-        root = f"{self.scratch}/r{self.runs:04d}"
-        shutil.copytree(self.base, root, symlinks=True)
-        for folder, _, files in os.walk(root):  # stored absolute paths must point at the copy
-            for path in (os.path.join(folder, f) for f in files):
-                if os.path.islink(path):
-                    continue
-                with open(path, "rb") as f:
-                    old = f.read()
-                new = old.replace(self.base.encode(), root.encode())
-                if new != old:
-                    with open(path, "r+b") as f:
-                        f.write(new)
+        root = f"{self.scratch}/r{next(self.runs):04d}"
+        copy(self.base, root)
         return root
 
     def complete(self, times=1, root=None):
@@ -139,7 +133,8 @@ class Explorer:
                 after, why = state, f"refused at first ({why}), accepted after an hour"
         out["verdict"] = verdict
         if verdict != SAFE:
-            out |= {"why": why, "diff": diff(once, after or broken)}
+            lost = self.kept - content(after or broken)
+            out |= {"why": why, "diff": diff(once, after or broken), "lost": sorted(lost)[:20]}
         return out
 
     def retry(self, root, once, twice, repeat_ok):
@@ -166,6 +161,8 @@ class Explorer:
                     "diff": diff(once, next(s for _, s in clean if s != once))}
         twice_ok, twice = self.complete(times=2)
         twice = self.view(twice)
+        # older data that neither one call nor two would touch, so it must survive a crash as well
+        self.kept = content(start) & content(once) & content(twice)
         reachable = [k for k, e in enumerate(events) if e.reachable]
         chosen = only if only is not None else [
             reachable[i] for i in sample(len(reachable), self.max_points)]
@@ -181,6 +178,7 @@ class Explorer:
         return {
             "verdict": verdict, **why, "changes_state": once != start,
             "points": len(events), "tried": len(chosen), "judged": len(judged),
+            "lost_old_data": any(h.get("lost") for h in judged),
             "events": [" ".join(step) for step in self.steps(events)], "crashes": hits,
             # what simpler checks would have concluded
             "baseline_twice": SAFE if twice == once and twice_ok else "changed or failed",
@@ -190,6 +188,29 @@ class Explorer:
 
     def cleanup(self):
         shutil.rmtree(self.scratch, ignore_errors=True)
+
+
+def copy(source, root):
+    """Both paths have the same length, so that replacing one with the other is safe even in a database."""
+    assert len(source) == len(root)
+    shutil.copytree(source, root, symlinks=True)
+    for folder, _, files in os.walk(root):  # stored absolute paths must point at the copy
+        for path in (os.path.join(folder, f) for f in files):
+            if not os.path.isfile(path) or os.path.islink(path):
+                continue
+            with open(path, "rb") as f:
+                old = f.read()
+            new = old.replace(source.encode(), root.encode())
+            if new != old:
+                with open(path, "r+b") as f:
+                    f.write(new)
+
+
+def content(view):
+    """The lines that say something, without the file they are in: moved data is not lost.
+    Nor is the last record in a JSON list, which has no comma after it."""
+    return Counter(line.strip(" \t,") for _, body in view for line in body.splitlines()
+                   if re.search(r"\w", line.replace("<id>", "")))
 
 
 def judge(ok, after, once, twice, repeat_ok):

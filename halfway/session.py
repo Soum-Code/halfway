@@ -77,7 +77,7 @@ class Session:
             elif msg.get("id") == self.next_id:
                 if "error" in msg:
                     return {"isError": True, "error": msg["error"]}
-                return msg["result"]
+                return {**msg["result"], "isError": True} if refused(msg["result"]) else msg["result"]
         raise Died("no answer in time")
 
     def call(self, tool, args, stop=lambda: False):
@@ -118,6 +118,21 @@ class Session:
         except ProcessLookupError:
             pass
         self.proc.wait()
+
+
+def refused(result):
+    """Whether the tool says that it failed. Many say so only in their text, as {"ok": false}."""
+    if not isinstance(result, dict) or result.get("isError"):
+        return isinstance(result, dict)
+    for part in result.get("content") or []:
+        try:
+            said = json.loads(part.get("text", ""))
+        except (ValueError, AttributeError, TypeError):
+            continue
+        if isinstance(said, dict) and (said.get("ok") is False or said.get("success") is False
+                                       or said.get("error") and "ok" not in said and "success" not in said):
+            return True
+    return False
 
 
 def fill(value, root):

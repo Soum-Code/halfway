@@ -38,6 +38,9 @@ def probe(folder):
     return pkg.name, None, None
 
 
-with cf.ThreadPoolExecutor(6) as pool:
-    for slug, cmd, tools in pool.map(probe, sorted(str(p) for p in pathlib.Path("/srv").iterdir() if p.name != "pkgs")):
-        print(json.dumps({"slug": slug, "cmd": cmd, "tools": tools}), flush=True)
+if __name__ == "__main__":
+    i, n = map(int, (sys.argv[1:] or ["0/1"])[0].split("/"))
+    folders = sorted(str(p) for p in pathlib.Path("/srv").iterdir() if p.name != "pkgs")[i::n]
+    with cf.ThreadPoolExecutor(6) as pool:
+        for slug, cmd, tools in pool.map(probe, folders):
+            print(json.dumps({"slug": slug, "cmd": cmd, "tools": tools}), flush=True)

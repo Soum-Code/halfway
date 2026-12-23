@@ -1,0 +1,102 @@
+"""Tests every eligible server from pilot/candidates.json, with inputs worked out by halfway.inputs.
+
+    python -m study.run COMMANDS.jsonl [--only SLUG[/TOOL]] [--shard I/N] [--replay RESULTS.jsonl]
+
+These rules were fixed, and committed, before the first result:
+- all 290 packages in study/install.txt are tried. None was chosen, and none is dropped for its result;
+- a tool is crash-tested if a generated input works and changes something on disk;
+- at most 10 such tools per server: those declared safe to repeat first, then those that change the most lines;
+- at most 40 crash points per tool, spread evenly. A sampled tool can fail but never pass;
+- the main outcome is `lost_old_data`: records that were there before the call, and that neither one nor two
+  undisturbed calls touch, are missing after a crash and a retry;
+- the second is a tool declared safe to repeat that ends up duplicated, torn or stuck;
+- nothing counts as a failure until it has been replayed and checked by hand.
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import tempfile
+import time
+
+from halfway.explore import UNKNOWN, Explorer
+from halfway.inputs import discover
+
+TOOLS, POINTS = 10, 40
+
+
+def promised(tool):
+    hints = tool.get("annotations") or {}
+    return bool(hints.get("idempotentHint") or hints.get("readOnlyHint"))
+
+
+def study(server, workers, only="", replay=None):
+    """Yields one result per tool. `replay` maps a tool to the crash point to repeat five times."""
+    spec = {"name": server["slug"], "cmd": server["cmd"]}
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch:
+        tools, cases, _ = discover(spec, scratch)
+        found = {t["name"]: c for t, c in zip(tools, cases)}
+        order = lambda t: (not promised(t), -(found[t["name"]] or {}).get("changes", 0), t["name"])
+        ready = sorted((t for t in tools if (found[t["name"]] or {}).get("changes")), key=order)
+        chosen = {t["name"] for t in ready[:TOOLS]}
+        for tool in sorted(tools, key=order):
+            name = tool["name"]
+            if only and name != only or replay is not None and name not in replay:
+                continue
+            case, began = found[name], time.monotonic()
+            row = {"server": server["slug"], "tool": name, "hints": tool.get("annotations") or {},
+                   "promised_safe": promised(tool), "args": case and case["args"]}
+            if not case:
+                yield {**row, "status": "no input found"}
+            elif not case["changes"] and replay is None:
+                yield {**row, "status": "changes nothing"}
+            elif name not in chosen and not only and replay is None:
+                yield {**row, "status": "over the limit"}
+            else:
+                e = Explorer(spec, case, scratch, POINTS)
+                try:
+                    r = e.run(workers, [replay[name]] * 5 if replay else None)
+                except Exception as err:  # one bad tool must not hide the others
+                    r = {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
+                finally:
+                    e.cleanup()
+                yield {**row, "status": "tested", "seconds": round(time.monotonic() - began, 1), **r}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("commands")
+    p.add_argument("--only", default="")
+    p.add_argument("--shard", default="0/1")
+    p.add_argument("--replay")
+    p.add_argument("--jobs", type=int, default=2)
+    p.add_argument("--workers", type=int, default=3)
+    a = p.parse_args()
+    with open(a.commands, encoding="utf-8") as f:
+        servers = [s for s in map(json.loads, f) if s["cmd"]]
+    slug, _, tool = a.only.partition("/")
+    points = {}
+    if a.replay:
+        with open(a.replay, encoding="utf-8") as f:
+            for r in map(json.loads, f):
+                bad = [c for c in r.get("crashes", []) if c.get("lost")] or [
+                    c for c in r.get("crashes", []) if c["verdict"] == r["verdict"] in ("duplicated", "torn", "stuck")]
+                if bad:
+                    points.setdefault(r["server"], {})[r["tool"]] = bad[0]["point"]
+        servers = [s for s in servers if s["slug"] in points]
+    servers = [s for s in servers if slug in ("", s["slug"])]
+    i, n = map(int, a.shard.split("/"))
+
+    def one(server):
+        try:
+            return [*study(server, a.workers, tool, points.get(server["slug"]) if a.replay else None)]
+        except Exception as err:
+            return [{"server": server["slug"], "status": "failed", "why": f"{type(err).__name__}: {err}"}]
+
+    with cf.ThreadPoolExecutor(a.jobs) as pool:
+        for done in cf.as_completed([pool.submit(one, s) for s in servers[i::n]]):
+            for row in done.result():
+                print(json.dumps(row), flush=True)
+
+
+if __name__ == "__main__":
+    main()

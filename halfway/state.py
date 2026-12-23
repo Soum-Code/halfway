@@ -16,6 +16,7 @@ NOISE = [
 ]
 DATABASE = "SQLite database\n"
 WORD = re.compile(r"\w+")
+RANDOM = re.compile(r"\w*\d\w*|\w{16,}")  # words that may well be IDs
 
 
 def clean(text, root):
@@ -71,9 +72,20 @@ def _text(raw):
             pass  # cut short: compare the bytes as they are
     text = raw.decode("utf-8", "backslashreplace")
     try:
-        return json.dumps(json.loads(text), indent=1, sort_keys=True)
+        return json.dumps(_ordered(json.loads(text)), indent=1)
     except ValueError:
         return text
+
+
+def _ordered(value):
+    """Sorts keys, but never by a random ID: that would give the same data a new order in every run."""
+    if isinstance(value, list):
+        return [_ordered(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    items = [(k, _ordered(v)) for k, v in value.items()]
+    shape = lambda item: RANDOM.sub("#", json.dumps(item))
+    return dict(sorted(items, key=lambda item: (shape((item[0], "")), shape(item))))
 
 
 def _sqlite(path):

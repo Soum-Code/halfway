@@ -1,4 +1,5 @@
 """An MCP server whose bugs are planted on purpose. EXPECTED says which."""
+import inspect
 import json
 import os
 import pathlib
@@ -231,6 +232,11 @@ def random_order_number(id: str) -> str:
     return "ok"
 
 
+def schema(fn):
+    names = list(inspect.signature(fn).parameters)
+    return {"type": "object", "properties": {n: {"type": "string"} for n in names}, "required": names}
+
+
 def serve():
     """Speaks just enough MCP by hand, because importing the SDK takes seconds.
     Like the SDK, it moves its replies off descriptor 1."""
@@ -243,8 +249,8 @@ def serve():
             continue
         params = msg.get("params", {})
         if msg["method"] == "tools/list":
-            result = {"tools": [{"name": n, "inputSchema": {"type": "object"}, "annotations": h}
-                                for n, (_, h) in TOOLS.items()]}
+            result = {"tools": [{"name": n, "inputSchema": schema(f), "annotations": h}
+                                for n, (f, h) in TOOLS.items()]}
         elif msg["method"] == "tools/call":
             try:
                 text, bad = TOOLS[params["name"]][0](**params["arguments"]), False

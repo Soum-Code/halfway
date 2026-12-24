@@ -46,13 +46,13 @@ while read m; do insmod /m/$m 2>/dev/null; done < /m/order
 set -- $(cat /proc/cmdline | tr ' ' '\n' | sed -n 's/^t=//p' | tr '|' ' ')
 mkdir -p /d /tmp /t; ip link set lo up 2>/dev/null
 mount -t ext4 -o ro /dev/vdb /t || echo MOUNT FAILED
-for x in usr lib lib64 srv; do ln -s /t/$x /$x; done
+for x in usr lib lib64 srv; do mkdir -p /$x; mount -o bind /t/$x /$x; done
 mount -t $1 -o $2 /dev/vda /d || echo MOUNT FAILED
 sizes() { cd /d; find work home -type f | while read f; do echo "SIZE $1 $(wc -c < "$f") $f"; done; cd /; }
 if [ $3 = look ]; then sizes cut; echo READY; sleep 99; fi
 cp -r /t/before/. /d; mkdir -p /d/work /d/home /d/tmp; sync; sleep 1; sizes before
 node /t/driver.js /t/call.json stay > /tmp/said & 
-n=0; until grep -q ANSWERED /tmp/said || [ $n = 90 ]; do sleep 1; n=$((n+1)); done
+n=0; until grep -q ANSWERED /tmp/said || [ $n = 240 ]; do sleep 1; n=$((n+1)); done
 cat /tmp/said; grep -q ANSWERED /tmp/said || echo NO ANSWER, FAILED; sizes replied
 echo x | dd of=/d/other conv=fsync 2>/dev/null
 echo READY; sleep 999

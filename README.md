@@ -22,10 +22,9 @@ The tool empties the file before writing the new text. The original text is gone
 
 ## Reading a memory can erase all of them
 
-This is one of the servers from the study, unmodified, in a virtual machine with an XFS disk. I asked it to look up a memory.
-It answered correctly, and then the machine lost its power:
+`toon-memory` 4.5.0 (npm), unmodified, in a virtual machine with an XFS disk. I asked it to look up a memory. It answered correctly, and then the machine lost its power:
 
-| the file that holds every memory | size |
+| `data.toon`, which holds every memory | size |
 |---|---|
 | before the call | 304 bytes |
 | after the correct answer | 352 bytes |
@@ -146,7 +145,7 @@ eligible server with inputs that Halfway worked out by itself.
 Reported to the maintainers in December 2026:
 [filesystem-mcp](https://github.com/domdomegg/filesystem-mcp/issues/54) (with a [fix](https://github.com/domdomegg/filesystem-mcp/pull/55)),
 [project-knowledge-mcp](https://github.com/punic-pillars/project-knowledge-mcp/issues/15),
-[tan-memory](https://github.com/heenljy/tan-memory/issues/1),
+[tan-memory](https://github.com/heenljy/tan-memory/issues/1) (**fixed by its author in 0.5.2**),
 [toon-memory](https://github.com/LuiggiVal08/toon-memory/issues/4),
 [crbro-memory](https://github.com/Octonove/crbro-memory/issues/7) and
 [@j0hanz/filesystem-mcp](https://github.com/j0hanz/filesystem-mcp/issues/324).
@@ -211,14 +210,29 @@ that only a power cut leaves behind.
 | of these, lost nothing when killed | 30 | 12 |
 | **of these, lost records or notes of the user**, after checking by hand | **14** | **7** |
 
-The other 16 lost only a counter, a search index, the server's own state or files it generates from a database.
+The other 16 lost only a counter, a search index, the server's own state or files it generates from a database,
+or, for one, nothing but a backup copy on a real machine.
 
 I then ran those 14 tools without Halfway: the real server, in a virtual machine, until it had replied, and then I cut the
 power. On XFS the file was empty **in all 14 cases**. On ext4 with default settings it was intact in all 14.
 Most of these servers save by writing a new file and renaming it, and two say in a comment that this makes it safe.
 
 I ran everything twice, because the first run took any message of the server for its reply. Both runs flagged the same 40
-tools. The 7 servers are not named, here or in the data, until their maintainers have been told.
+tools.
+
+| server | tools | what is lost | |
+|---|---|---|---|
+| `toon-memory` 4.5.0 | `memory_recall`, `memory_search` and 4 more | every memory | [reported](https://github.com/LuiggiVal08/toon-memory/issues/5) |
+| `neurodivergent-memory` 0.1.8, and 0.3.9 | `update_memory`, `delete_memory`, and in 0.1.8 `retrieve_memory` | every memory | [reported](https://github.com/jmeyer1980/neurodivergent-memory/issues/199) |
+| `tan-memory` 0.4.2 | `memory_retag` | every memory | **not in 0.5.2** |
+| `thron-memory` 0.2.1 | `remember` | all facts not yet filed | [reported](https://github.com/jacobbarglof/thron-memory/issues/1) |
+| `crbro-memory` 2.12.2 | `crbro_learn` | the facts of one project | [reported](https://github.com/Octonove/crbro-memory/issues/8) |
+
+The other two servers have no public issue tracker, so they are not named, here or in the data.
+
+`tan-memory` shows that this can be fixed. Its author answered the report about crashes by writing to a new file, flushing it
+and only then renaming it, also in the other places that overwrite a file. I tested that version too: 10 tools with kills, the same 10 with modelled power cuts,
+and 2 with real ones. No older record was lost.
 
 **On which machines?** That depends on the file system. The model assumes what POSIX allows: names reach the disk first,
 and data only when it is flushed. I checked that with real power cuts in a virtual machine (Linux 6.12), five

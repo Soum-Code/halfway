@@ -175,10 +175,13 @@ class Explorer:
     def power(self, workers=4):
         """What power cuts do that kills cannot. To be called after run(), which finds out what is normal."""
         try:
-            root, disk, lines, pipe = self.record()
-            found = {ext4: power.leftovers(copying.deepcopy(disk), lines, pipe, ext4) for ext4 in (False, True)}
-        except Exception as err:  # such as a line of the log in a form not seen before
+            return self._power(workers)
+        except Exception as err:  # such as a log line in a form not seen before: the kills still have their verdict
             return {"verdict": UNKNOWN, "why": f"{type(err).__name__}: {err}"}
+
+    def _power(self, workers):
+        root, disk, lines, pipe = self.record()
+        found = {ext4: power.leftovers(copying.deepcopy(disk), lines, pipe, ext4) for ext4 in (False, True)}
         states = {**found[True][0], **found[False][0]}
         chosen = [list(states)[i] for i in sample(len(states), self.max_points)]
 

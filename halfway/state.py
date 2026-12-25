@@ -7,6 +7,7 @@ import sqlite3
 import shutil
 import subprocess
 import tempfile
+import zlib
 
 NOISE = [
     (re.compile(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"), "<uuid>"),
@@ -68,8 +69,8 @@ def _text(raw):
     if raw[:2] == b"\x1f\x8b":
         try:
             raw = gzip.decompress(raw)
-        except (OSError, EOFError):
-            pass  # cut short: compare the bytes as they are
+        except (OSError, EOFError, zlib.error):
+            pass  # cut short or mixed up: compare the bytes as they are
     text = raw.decode("utf-8", "backslashreplace")
     try:
         return json.dumps(_ordered(json.loads(text)), indent=1)

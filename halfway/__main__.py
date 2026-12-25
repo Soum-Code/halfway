@@ -84,7 +84,7 @@ def main(argv=None):
                 e.cleanup()
             r = {"server": spec["name"], "tool": case["tool"], "hints": hints,
                  "args": case.get("args", {}), "promised_safe": promised, "seconds": round(time.monotonic() - began, 1), **r}
-            verdicts.append(r["verdict"])
+            verdicts.append(UNKNOWN if r.get("power", {}).get("verdict") == UNKNOWN else r["verdict"])
             broken += bool(r.get("lost_old_data") or r.get("power", {}).get("lost_old_data") or strict and r["verdict"] not in (*PROMISE_KEPT, UNKNOWN))
             report(r)
             if a.out:
@@ -129,7 +129,7 @@ def report_power(r):
         h = max(bad, key=lambda h: h["after_reply"])
         print(f"    POWER CUT: {p['verdict']}" + (", OLDER DATA IS LOST" if p["lost_old_data"] else "")
               + (", even after the tool reported success" if h["after_reply"] else "")
-              + ("" if h["ext4"] else "; ext4 with default settings prevents this"))
+              + ("" if any(h["ext4"] for h in bad) else "; ext4 with default settings prevents this"))
         print(f"    power lost after: {h['after']}")
         for line in h.get("diff", [])[:8]:
             print("    " + line)

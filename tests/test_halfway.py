@@ -1,3 +1,4 @@
+import gzip
 import json
 import sqlite3
 import sys
@@ -5,7 +6,7 @@ import sys
 import pytest
 
 from halfway import power
-from halfway.__main__ import main
+from halfway.__main__ import main, report_power
 from halfway.explore import Explorer, judge, sample
 from halfway.state import clean, mask, snapshot
 from halfway.trace import outside, parse
@@ -61,11 +62,28 @@ def test_a_power_cut_that_loses_data_fails_the_check(tmp_path, capsys):
     assert "OLDER DATA IS LOST, even after the tool reported success; ext4" in said, said
 
 
-def test_a_log_that_cannot_be_read_only_costs_the_power_result(tmp_path, monkeypatch):
-    monkeypatch.setattr(power, "replay", lambda *_: 1 / 0)
-    e = Explorer(SPEC, {"tool": "atomic_order", "args": {"id": "A1"}}, tmp_path)
-    e.run(only=[])
-    assert e.power()["verdict"] == "cannot tell"
+@pytest.mark.parametrize("part", ["replay", "restore"])
+def test_a_failure_in_the_power_part_costs_only_its_result(part, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(power, part, lambda *_: 1 / 0)
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({**SPEC, "cases": [{"tool": "atomic_order", "args": {"id": "A1"}}]}))
+    assert main([str(spec), "--power"]) == 2  # not a pass either
+    said = capsys.readouterr().out
+    assert said.startswith("SAFE") and "power cut: cannot tell (ZeroDivisionError" in said, said
+
+
+def test_ext4_is_only_said_to_help_if_it_prevents_every_loss(capsys):
+    hit = {"after": "rename a", "verdict": "torn", "lost": ["x"], "after_reply": True, "ext4": False}
+    p = {"verdict": "torn", "lost_old_data": True, "forgotten": False}
+    for others, helps in ([], True), ([{**hit, "after_reply": False, "ext4": True}], False):
+        report_power({"verdict": "safe", "power": {**p, "hits": [hit, *others]}})
+        assert ("prevents this" in capsys.readouterr().out) == helps
+
+
+def test_a_damaged_gzip_file_can_still_be_compared(tmp_path):
+    whole = gzip.compress(b"tea and milk " * 9)
+    (tmp_path / "a.gz").write_bytes(whole[:10] + b"\xff" * 9 + whole[19:])
+    assert snapshot(str(tmp_path))[0][0] == "./a.gz"
 
 
 def test_only_the_last_message_is_the_reply(tmp_path):
@@ -73,7 +91,8 @@ def test_only_the_last_message_is_the_reply(tmp_path):
     disk = power.Disk(str(tmp_path), [])
     disk.tables[7] = {}
     say = '7 write(1<pipe:[9]>, "x", 1) = 1'
-    log = [say, f'7 openat(AT_FDCWD</>, "{tmp_path}/a", O_WRONLY|O_TRUNC) = 3<{tmp_path}/a>', say]
+    failed = say[:-1] + "-1 EAGAIN (Resource temporarily unavailable)"
+    log = [say, failed, f'7 openat(AT_FDCWD</>, "{tmp_path}/a", O_WRONLY|O_TRUNC) = 3<{tmp_path}/a>', say]
     assert [replied for _, replied in power.replay(disk, log, "pipe:[9]")] == [False, False, True]
 
 

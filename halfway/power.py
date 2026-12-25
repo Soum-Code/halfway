@@ -125,7 +125,8 @@ def replay(disk, lines, reply_pipe, ext4=False):
         return disk.tables[pid]
 
     # A server may send other messages first, such as log lines. The last one is the reply.
-    waiting = sum(name.startswith("write") and f"<{reply_pipe}>" in args[:99] for _, name, args, _, _ in calls)
+    waiting = sum(name.startswith("write") and f"<{reply_pipe}>" in args[:99] and int(result) >= 0
+                  for _, name, args, result, _ in calls)
     for pid, name, args, result, rest in calls:
         result = int(result)
         if result < 0 or name in ("clone", "clone3", "fork", "vfork"):

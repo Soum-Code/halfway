@@ -219,6 +219,8 @@ Most of these servers save by writing a new file and renaming it, and two say in
 
 I ran everything twice, because the first run took any message of the server for its reply. Both runs flagged the same 40
 tools.
+A later run, after a review had led to fixes in Halfway, flagged 39 of them and no others. The last one lists its notes in a
+random order, so its undisturbed runs often differ and it cannot be judged; on the third repeat it gave the same result.
 
 | server | tools | what is lost | |
 |---|---|---|---|
